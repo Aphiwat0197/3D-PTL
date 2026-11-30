@@ -1,0 +1,3257 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>แผนที่ 3D วิทยาลัยเทคนิคพัทลุง | วท.พัทลุง</title>
+  <meta name="description" content="แผนที่ 3 มิติ วิทยาลัยเทคนิคพัทลุง (Phatthalung Technical College) 248 ถนนราเมศวร์ ต.คูหาสวรรค์ อ.เมืองพัทลุง จ.พัทลุง" />
+
+  <!-- Google Fonts: Prompt for clean Thai UI typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- MapLibre GL JS v4.7.1 -->
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+
+  <style>
+    :root {
+      --primary: #1a237e;
+      --primary-light: #283593;
+      --primary-dark: #0f1654;
+      --primary-soft: #eef1fb;
+      --accent: #fbc02d;
+      --accent-dark: #f57f17;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --bg-sidebar: #ffffff;
+      --bg-surface: #f8fafc;
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.14);
+      --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.22);
+      --sidebar-width: 320px;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Prompt', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+      background: #e5e7eb;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    /* ==================== Main App Layout ==================== */
+    .app-container {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* ==================== Left Sidebar ==================== */
+    .sidebar {
+      width: var(--sidebar-width);
+      min-width: var(--sidebar-width);
+      height: 100%;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      z-index: 30;
+      box-shadow: 2px 0 16px rgba(15, 23, 42, 0.1);
+      transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .sidebar-header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      color: #ffffff;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+      position: relative;
+      box-shadow: 0 2px 8px rgba(26, 35, 126, 0.28);
+    }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 4px rgba(255, 255, 255, 0.2);
+    }
+
+    .brand-text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.25;
+      letter-spacing: 0.01em;
+    }
+
+    .brand-subtitle {
+      font-size: 12px;
+      font-weight: 300;
+      color: rgba(255, 255, 255, 0.85);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sidebar-close-btn {
+      display: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s;
+    }
+
+    .sidebar-close-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    /* Search & Quick Action Controls */
+    .sidebar-top-controls {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      background: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      color: var(--text-muted);
+      pointer-events: none;
+      display: flex;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 38px;
+      padding: 0 34px 0 34px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--text-main);
+      background: var(--bg-surface);
+      outline: none;
+      transition: border-color 0.18s, background 0.18s, box-shadow 0.18s;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(26, 35, 126, 0.1);
+    }
+
+    .search-input::placeholder {
+      color: #94a3b8;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: none;
+      background: #e2e8f0;
+      color: #475569;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      line-height: 1;
+      transition: background 0.15s;
+    }
+
+    .search-clear.visible {
+      display: flex;
+    }
+
+    .search-clear:hover {
+      background: #cbd5e1;
+    }
+
+    .quick-location-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .quick-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .quick-btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .quick-btn-primary:hover {
+      background: var(--primary-light);
+      box-shadow: 0 3px 10px rgba(26, 35, 126, 0.25);
+    }
+
+    .quick-btn-secondary {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: #d6dcf5;
+    }
+
+    .quick-btn-secondary:hover {
+      background: #e1e7f9;
+      border-color: #b7c2ee;
+    }
+
+    /* Scrollable Middle + Footer Content */
+    .sidebar-scroll {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .sidebar-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .sidebar-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 99px;
+    }
+
+    .sidebar-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Collapsible Accordion Blocks */
+    .accordion-section {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .accordion-header {
+      width: 100%;
+      padding: 11px 14px;
+      background: #f8fafc;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: left;
+      transition: background 0.15s;
+    }
+
+    .accordion-header:hover {
+      background: #f1f5f9;
+    }
+
+    .accordion-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .accordion-chevron {
+      color: var(--text-muted);
+      transition: transform 0.22s ease;
+      display: flex;
+    }
+
+    .accordion-section.collapsed .accordion-chevron {
+      transform: rotate(-90deg);
+    }
+
+    .accordion-body {
+      padding: 10px 14px 12px;
+      background: #ffffff;
+      display: block;
+    }
+
+    .accordion-section.collapsed .accordion-body {
+      display: none;
+    }
+
+    /* Category Filter Checkboxes */
+    .filter-actions-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .filter-link-btn {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+
+    .filter-link-btn:hover {
+      background: var(--primary-soft);
+      text-decoration: underline;
+    }
+
+    .filter-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .filter-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 8px;
+      border-radius: 7px;
+      border: 1px solid #eef2f6;
+      background: #fafcff;
+      cursor: pointer;
+      transition: all 0.15s;
+      user-select: none;
+    }
+
+    .filter-item:hover {
+      background: #f1f5fd;
+      border-color: #d6e0f5;
+    }
+
+    .filter-item-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+
+    .filter-item input[type="checkbox"] {
+      accent-color: var(--primary);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .cat-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      flex-shrink: 0;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+    }
+
+    .cat-count {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: #e2e8f0;
+      padding: 1px 7px;
+      border-radius: 99px;
+    }
+
+    /* Building Directory Section */
+    .buildings-section {
+      padding: 10px 0 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-heading {
+      padding: 0 14px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .building-count-pill {
+      font-size: 11px;
+      font-weight: 500;
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 2px 8px;
+      border-radius: 99px;
+    }
+
+    .building-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 0 8px;
+    }
+
+    .building-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      border-left: 3px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .building-item:hover {
+      background: #f1f5f9;
+    }
+
+    .building-item.active {
+      background: var(--primary-soft);
+      border-left-color: var(--primary);
+    }
+
+    .building-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.18);
+    }
+
+    .building-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .building-name {
+      font-size: 12.8px;
+      font-weight: 500;
+      color: var(--text-main);
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .building-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 1px;
+    }
+
+    .building-arrow {
+      color: #cbd5e1;
+      flex-shrink: 0;
+      transition: transform 0.15s, color 0.15s;
+    }
+
+    .building-item:hover .building-arrow,
+    .building-item.active .building-arrow {
+      color: var(--primary);
+      transform: translateX(2px);
+    }
+
+    .empty-state {
+      padding: 20px 14px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* Footer Links & Extra Info Sections */
+    .sidebar-links-box {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      background: #fafbfd;
+    }
+
+    .sidebar-links-title {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .sidebar-links-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .info-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--primary);
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .info-link-btn:hover {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .ref-meta-text {
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--text-muted);
+    }
+
+    .status-badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 0;
+      border-bottom: 1px dashed #e2e8f0;
+      font-size: 12px;
+    }
+
+    .status-badge-row:last-child {
+      border-bottom: none;
+    }
+
+    .status-ok {
+      background: #dcfce7;
+      color: #166534;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 1px 7px;
+      border-radius: 99px;
+    }
+
+    .college-contact-card {
+      padding: 12px 14px;
+      background: #f1f5f9;
+      font-size: 11.5px;
+      color: #475569;
+      line-height: 1.6;
+    }
+
+    .college-contact-card strong {
+      color: var(--primary);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .college-contact-card a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .college-contact-card a:hover {
+      text-decoration: underline;
+    }
+
+    /* ==================== Map Area ==================== */
+    .map-wrapper {
+      flex: 1;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #map {
+      width: 100%;
+      height: 100%;
+      background: #ebe7de;
+    }
+
+    /* Hide default MapLibre attribution box because we show custom clean credit bar */
+    .maplibregl-ctrl-attrib {
+      display: none !important;
+    }
+
+    /* Mobile Hamburger Button */
+    .mobile-menu-btn {
+      display: none;
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 20;
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 500;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: var(--shadow-md);
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      z-index: 25;
+      backdrop-filter: blur(2px);
+    }
+
+    .sidebar-backdrop.active {
+      display: block;
+    }
+
+    /* Top-Right Coordinate & Campus HUD (Strictly Thai) */
+    .coord-hud {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .hud-pill {
+      pointer-events: auto;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(26, 35, 126, 0.14);
+      border-radius: 10px;
+      padding: 6px 12px;
+      box-shadow: var(--shadow-sm);
+      font-size: 11.8px;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hud-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #16a34a;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.18);
+      flex-shrink: 0;
+    }
+
+    .route-banner {
+      pointer-events: auto;
+      background: var(--primary);
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 7px 12px;
+      box-shadow: var(--shadow-md);
+      font-size: 12px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .route-banner.visible {
+      display: flex;
+    }
+
+    .route-clear-btn {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      color: #ffffff;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .route-clear-btn:hover {
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    /* ==================== Custom Building Markers ==================== */
+    .building-marker {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.16s ease, opacity 0.2s ease, filter 0.16s ease;
+      transform-origin: center center;
+      z-index: 2;
+    }
+
+    .building-marker:hover,
+    .building-marker.is-hovered {
+      transform: scale(1.08) translateY(-2px);
+      z-index: 50 !important;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.28));
+    }
+
+    .building-marker.is-selected {
+      transform: scale(1.12) translateY(-3px);
+      z-index: 80 !important;
+      filter: drop-shadow(0 6px 14px rgba(26, 35, 126, 0.45));
+    }
+
+    .building-marker.is-hidden {
+      display: none !important;
+    }
+
+    .marker-circle {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.32);
+      flex-shrink: 0;
+      transition: border-color 0.16s, background-color 0.16s;
+    }
+
+    .building-marker:hover .marker-circle,
+    .building-marker.is-hovered .marker-circle,
+    .building-marker.is-selected .marker-circle {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(251, 192, 45, 0.55);
+    }
+
+    .marker-label {
+      padding: 1.5px 7px;
+      border-radius: 99px;
+      border: 1.5px solid rgba(255, 255, 255, 0.92);
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 500;
+      line-height: 1.25;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+      transition: background-color 0.16s, border-color 0.16s;
+    }
+
+    .building-marker.is-selected .marker-label {
+      border-color: var(--accent);
+      background: #1a237e !important;
+    }
+
+    /* When zoomed far out or user hides labels, keep numbered dot clean */
+    .map-zoomed-out .building-marker .marker-label,
+    .map-hide-labels .building-marker .marker-label {
+      display: none;
+    }
+
+    .map-zoomed-out .building-marker .marker-circle {
+      width: 16px;
+      height: 16px;
+      font-size: 9px;
+      border-width: 1.5px;
+    }
+
+    /* College Main Overview Pin (shown only when zoomed far out) */
+    .college-overview-pin {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary);
+      color: #ffffff;
+      padding: 6px 12px;
+      border-radius: 99px;
+      border: 2px solid #ffffff;
+      box-shadow: var(--shadow-lg);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .map-zoomed-out .college-overview-pin {
+      display: flex;
+    }
+
+    /* ==================== MapLibre Popup Styling ==================== */
+    .maplibregl-popup {
+      z-index: 120;
+      max-width: min(305px, calc(100vw - 28px)) !important;
+    }
+
+    .maplibregl-popup-content {
+      border-radius: 12px;
+      padding: 0;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      font-family: 'Prompt', sans-serif;
+    }
+
+    .maplibregl-popup-close-button {
+      color: #ffffff;
+      font-size: 18px;
+      width: 28px;
+      height: 28px;
+      line-height: 26px;
+      right: 6px;
+      top: 6px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.18);
+      transition: background 0.15s;
+    }
+
+    .maplibregl-popup-close-button:hover {
+      background: rgba(0, 0, 0, 0.35);
+    }
+
+    .popup-header {
+      padding: 12px 36px 10px 14px;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .popup-num-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.24);
+      border: 1.5px solid rgba(255, 255, 255, 0.8);
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .popup-title {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .popup-cat-badge {
+      display: inline-block;
+      font-size: 10.5px;
+      background: rgba(255, 255, 255, 0.22);
+      padding: 1px 8px;
+      border-radius: 99px;
+      margin-top: 3px;
+    }
+
+    .popup-body {
+      padding: 12px 14px;
+      background: #ffffff;
+      font-size: 12px;
+      color: var(--text-main);
+    }
+
+    .popup-desc {
+      color: #475569;
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+
+    .popup-specs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #f8fafc;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 8px;
+    }
+
+    .popup-spec-item span {
+      display: block;
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .popup-spec-item strong {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .popup-coords {
+      font-size: 11px;
+      color: var(--text-muted);
+      background: #f1f5f9;
+      padding: 5px 8px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .popup-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .popup-btn {
+      padding: 7px 8px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.15s;
+    }
+
+    .popup-btn-zoom {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: #d6dcf5;
+    }
+
+    .popup-btn-zoom:hover {
+      background: #dfe5f8;
+    }
+
+    .popup-btn-nav {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .popup-btn-nav:hover {
+      background: var(--primary-light);
+    }
+
+    /* ==================== Bottom Category Filter Bar ==================== */
+    .bottom-bar {
+      position: absolute;
+      bottom: 26px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 16;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      border-radius: 99px;
+      padding: 6px 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: var(--shadow-lg);
+      max-width: calc(100% - 170px);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .bottom-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .bottom-cat-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 99px;
+      border: 1.5px solid transparent;
+      background: #f1f5f9;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+
+    .bottom-cat-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .bottom-cat-btn.active {
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+    }
+
+    .bottom-cat-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: currentColor;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+    }
+
+    .bottom-cat-btn:not(.active) .bottom-cat-dot {
+      border: none;
+    }
+
+    /* ==================== Bottom-Right Map Controls ==================== */
+    .map-controls {
+      position: absolute;
+      bottom: 34px;
+      right: 14px;
+      z-index: 16;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .control-group {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      border-radius: 10px;
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .ctrl-btn {
+      width: 38px;
+      height: 38px;
+      border: none;
+      background: transparent;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 1px solid #eef2f6;
+      transition: background 0.15s, color 0.15s;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .ctrl-btn:last-child {
+      border-bottom: none;
+    }
+
+    .ctrl-btn:hover {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .fullscreen-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow-md);
+      transition: all 0.16s;
+      white-space: nowrap;
+    }
+
+    .fullscreen-btn:hover {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Attribution Credit Bar */
+    .map-credit {
+      position: absolute;
+      bottom: 4px;
+      right: 12px;
+      z-index: 14;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      color: #475569;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .map-credit a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    .map-credit a:hover {
+      text-decoration: underline;
+    }
+
+    /* ==================== Modals ==================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(3px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 620px;
+      max-height: 86vh;
+      background: #ffffff;
+      border-radius: 14px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.3);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: modalFadeIn 0.2s ease-out;
+    }
+
+    @keyframes modalFadeIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      color: #ffffff;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h3 {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .modal-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    .modal-body {
+      padding: 18px;
+      overflow-y: auto;
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--text-main);
+    }
+
+    .directory-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.2px;
+    }
+
+    .directory-table th,
+    .directory-table td {
+      padding: 8px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .directory-table th {
+      background: #f8fafc;
+      font-weight: 600;
+      color: var(--primary);
+      position: sticky;
+      top: 0;
+    }
+
+    .directory-row {
+      cursor: pointer;
+      transition: background 0.14s;
+    }
+
+    .directory-row:hover {
+      background: var(--primary-soft);
+    }
+
+    .nav-form-grid {
+      display: grid;
+      gap: 12px;
+      background: #f8fafc;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .nav-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--primary);
+    }
+
+    .nav-select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .nav-select:focus {
+      border-color: var(--primary);
+    }
+
+    .modal-primary-btn {
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+
+    .modal-primary-btn:hover {
+      background: var(--primary-light);
+    }
+
+    .modal-outline-btn {
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: 1.5px solid var(--primary);
+      background: #ffffff;
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+
+    .modal-outline-btn:hover {
+      background: var(--primary-soft);
+    }
+
+    /* ==================== Responsive Breakpoints ==================== */
+    @media (max-width: 768px) {
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        transform: translateX(-100%);
+        width: 86vw;
+        max-width: 330px;
+        min-width: 0;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .sidebar-close-btn {
+        display: flex;
+      }
+
+      .mobile-menu-btn {
+        display: flex;
+      }
+
+      .coord-hud {
+        top: 12px;
+        right: 10px;
+        max-width: calc(100vw - 140px);
+      }
+
+      .hud-pill {
+        font-size: 10.5px;
+        padding: 5px 9px;
+      }
+
+      .bottom-bar {
+        bottom: 24px;
+        left: 10px;
+        right: 68px;
+        transform: none;
+        max-width: none;
+        padding: 5px 6px;
+      }
+
+      .bottom-cat-btn {
+        padding: 5px 10px;
+        font-size: 11px;
+      }
+
+      .map-controls {
+        bottom: 24px;
+        right: 10px;
+      }
+
+      .fullscreen-btn span {
+        display: none;
+      }
+
+      .fullscreen-btn {
+        padding: 8px 10px;
+      }
+
+      .map-credit {
+        left: 10px;
+        right: auto;
+        font-size: 9.5px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Mobile Sidebar Backdrop -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- ==================== Left Sidebar (320px) ==================== -->
+    <aside class="sidebar" id="sidebar" aria-label="แผงควบคุมแผนที่ 3D วิทยาลัยเทคนิคพัทลุง">
+      <!-- Header -->
+      <header class="sidebar-header">
+        <div class="brand-logo" aria-hidden="true">
+          <!-- Custom Emblem SVG for Phatthalung Technical College -->
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L3 7v10l9 5 9-5V7l-9-5z" fill="rgba(251, 192, 45, 0.22)" stroke="#FBC02D"/>
+            <path d="M12 22V12"/>
+            <path d="M21 7l-9 5-9-5"/>
+            <path d="M7.5 4.5l9 5" stroke="rgba(255,255,255,0.65)"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">แผนที่ 3D วท.พัทลุง</h1>
+          <p class="brand-subtitle">วิทยาลัยเทคนิคพัทลุง</p>
+        </div>
+        <button class="sidebar-close-btn" id="btnCloseSidebar" title="ปิดเมนู" aria-label="ปิดเมนู">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </header>
+
+      <!-- Search + Quick Location Buttons -->
+      <div class="sidebar-top-controls">
+        <div class="search-box">
+          <span class="search-icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </span>
+          <input
+            type="text"
+            id="searchInput"
+            class="search-input"
+            placeholder="ค้นหาอาคาร หรือจุดสนใจ..."
+            autocomplete="off"
+          />
+          <button class="search-clear" id="btnClearSearch" title="ล้างคำค้นหา" aria-label="ล้างคำค้นหา">×</button>
+        </div>
+
+        <div class="quick-location-btns">
+          <button class="quick-btn quick-btn-primary" id="btnCollegeCenter" title="ซูมไปยังบริเวณวิทยาลัยเทคนิคพัทลุง">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+            <span>ที่ตั้งวิทยาลัย</span>
+          </button>
+          <button class="quick-btn quick-btn-secondary" id="btnZoomFar" title="แสดงภาพรวมที่ตั้งบนแผนที่จังหวัดพัทลุง">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="2" y1="12" x2="22" y2="12"></line>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+            </svg>
+            <span>ที่ตั้งบนแผนที่ไกลๆ</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Scrollable Sidebar Body -->
+      <div class="sidebar-scroll">
+        <!-- Collapsible Section: กรองอาคารและจุดบริการ -->
+        <section class="accordion-section" id="accFilter">
+          <button class="accordion-header" type="button" data-accordion="accFilter">
+            <span class="accordion-title-wrap">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1a237e" stroke-width="2.2">
+                <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+              </svg>
+              <span>กรองอาคารและจุดบริการ</span>
+            </span>
+            <span class="accordion-chevron">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </span>
+          </button>
+          <div class="accordion-body">
+            <div class="filter-actions-row">
+              <span>เลือกแสดงตามหมวดหมู่</span>
+              <div>
+                <button type="button" class="filter-link-btn" id="btnSelectAllCats">ทั้งหมด</button>
+                <span>|</span>
+                <button type="button" class="filter-link-btn" id="btnClearAllCats">ซ่อนหมด</button>
+              </div>
+            </div>
+            <div class="filter-list" id="sidebarFilterList">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- Building List -->
+        <section class="buildings-section">
+          <div class="section-heading">
+            <span>รายชื่ออาคาร</span>
+            <span class="building-count-pill" id="buildingCountBadge">24 แห่ง</span>
+          </div>
+          <div class="building-list" id="buildingList">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
+        <!-- Info Links -->
+        <section class="sidebar-links-box">
+          <div class="sidebar-links-title">ข้อมูลและการใช้งาน</div>
+          <div class="sidebar-links-grid">
+            <button type="button" class="info-link-btn" data-modal="directory">สารบบอาคาร</button>
+            <button type="button" class="info-link-btn" data-modal="about">ความน่าสนใจข้อมูลอาคาร</button>
+            <button type="button" class="info-link-btn" data-modal="navigate">นำทาง</button>
+            <button type="button" class="info-link-btn" data-modal="help">วิธีใช้</button>
+            <button type="button" class="info-link-btn" data-modal="tech">โปรแกรมที่ใช้</button>
+          </div>
+        </section>
+
+        <!-- Collapsible (collapsed by default): ภาพอ้างอิงและสถานะภาพถ่าย -->
+        <section class="accordion-section collapsed" id="accRefStatus">
+          <button class="accordion-header" type="button" data-accordion="accRefStatus">
+            <span class="accordion-title-wrap">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1a237e" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <polyline points="21 15 16 10 5 21"></polyline>
+              </svg>
+              <span>ภาพอ้างอิงและสถานะภาพถ่าย</span>
+            </span>
+            <span class="accordion-chevron">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </span>
+          </button>
+          <div class="accordion-body">
+            <div class="status-badge-row">
+              <span>แบบจำลองอาคาร 3 มิติ (24 หลัง)</span>
+              <span class="status-ok">สมบูรณ์</span>
+            </div>
+            <div class="status-badge-row">
+              <span>พิกัดอ้างอิงภูมิศาสตร์ (WGS 84)</span>
+              <span class="status-ok">พร้อมใช้งาน</span>
+            </div>
+            <div class="status-badge-row">
+              <span>แผนที่ฐาน OpenStreetMap</span>
+              <span class="status-ok">ออนไลน์</span>
+            </div>
+            <p class="ref-meta-text" style="margin-top: 8px;">
+              ตำแหน่งและความสูงของอาคารจัดทำจากผังจำลองบริเวณวิทยาลัยเทคนิคพัทลุงเพื่อการนำเสนอเชิงโต้ตอบ
+            </p>
+          </div>
+        </section>
+
+        <!-- Collapsible (collapsed by default): แหล่งข้อมูลภาพถ่าย -->
+        <section class="accordion-section collapsed" id="accPhotoSource">
+          <button class="accordion-header" type="button" data-accordion="accPhotoSource">
+            <span class="accordion-title-wrap">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1a237e" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+              </svg>
+              <span>แหล่งข้อมูลภาพถ่าย</span>
+            </span>
+            <span class="accordion-chevron">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </span>
+          </button>
+          <div class="accordion-body">
+            <p class="ref-meta-text">
+              • แผนที่ฐานถนนและสถานที่โดย <strong>OpenStreetMap contributors</strong><br />
+              • ข้อมูลอาคารและแผนกวิชาอ้างอิงจากเว็บไซต์ <strong>วิทยาลัยเทคนิคพัทลุง (ptl.ac.th)</strong><br />
+              • พิกัดเรขาคณิต 3 มิติแบบเวกเตอร์ GeoJSON แสดงผลด้วย MapLibre GL JS
+            </p>
+          </div>
+        </section>
+
+        <!-- Campus Contact Info -->
+        <div class="college-contact-card">
+          <strong>วิทยาลัยเทคนิคพัทลุง</strong>
+          248 ถนนราเมศวร์ ตำบลคูหาสวรรค์ อำเภอเมืองพัทลุง จังหวัดพัทลุง 93000<br />
+          โทร: 0 7461 3066 &bull; เว็บไซต์: <a href="https://www.ptl.ac.th" target="_blank" rel="noopener">ptl.ac.th</a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================== Map Container ==================== -->
+    <main class="map-wrapper" id="mapWrapper">
+      <!-- Mobile Hamburger Button -->
+      <button class="mobile-menu-btn" id="btnOpenSidebar" aria-label="เปิดเมนูรายการอาคาร">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+        <span>เมนูอาคาร</span>
+      </button>
+
+      <!-- MapLibre GL Canvas -->
+      <div id="map"></div>
+
+      <!-- Top-Right Thai Coordinates HUD -->
+      <div class="coord-hud">
+        <div class="hud-pill" id="coordDisplay" title="พิกัดภูมิศาสตร์บนแผนที่">
+          <span class="hud-dot"></span>
+          <span id="coordText">พิกัด: ละติจูด 7.61802° น. | ลองจิจูด 100.07877° ตอ.</span>
+        </div>
+        <div class="route-banner" id="routeBanner">
+          <span id="routeSummaryText">เส้นทางเดินภายในวิทยาลัย</span>
+          <button type="button" class="route-clear-btn" id="btnClearRoute">ล้างเส้นทาง</button>
+        </div>
+      </div>
+
+      <!-- Bottom Category Quick Toggle Bar -->
+      <nav class="bottom-bar" id="bottomBar" aria-label="ตัวกรองหมวดหมู่อาคาร">
+        <!-- Populated by JS -->
+      </nav>
+
+      <!-- Bottom-Right Controls (Zoom, Tilt/Bearing Reset, Fullscreen) -->
+      <div class="map-controls">
+        <div class="control-group">
+          <button type="button" class="ctrl-btn" id="btnZoomIn" title="ซูมเข้า (+)" aria-label="ซูมเข้า">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+          </button>
+          <button type="button" class="ctrl-btn" id="btnZoomOut" title="ซูมออก (-)" aria-label="ซูมออก">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+          </button>
+          <button type="button" class="ctrl-btn" id="btnToggle2D3D" title="สลับมุมมอง 2 มิติ / 3 มิติ" aria-label="สลับมุมมอง 2D หรือ 3D">
+            3D
+          </button>
+          <button type="button" class="ctrl-btn" id="btnToggleLabels" title="ซ่อน/แสดงป้ายชื่ออาคารบนแผนที่" aria-label="ซ่อนหรือแสดงป้ายชื่ออาคาร">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+              <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+              <line x1="7" y1="7" x2="7.01" y2="7"></line>
+            </svg>
+          </button>
+          <button type="button" class="ctrl-btn" id="btnResetBearing" title="รีเซ็ตมุมเอียงและทิศเหนือ" aria-label="รีเซ็ตมุมมอง">
+            <svg id="compassIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="12 2 15.5 12 12 10 8.5 12 12 2" fill="#dc2626" stroke="#dc2626"></polygon>
+              <polygon points="12 22 8.5 12 12 14 15.5 12 12 22" fill="#94a3b8" stroke="#64748b"></polygon>
+            </svg>
+          </button>
+        </div>
+
+        <button type="button" class="fullscreen-btn" id="btnFullscreen" title="แสดงผลแบบเต็มหน้าจอ">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <polyline points="9 21 3 21 3 15"></polyline>
+            <line x1="21" y1="3" x2="14" y2="10"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+          <span id="fullscreenLabel">โปรแกรมเต็มจอ</span>
+        </button>
+      </div>
+
+      <!-- Map Attribution Credit -->
+      <div class="map-credit">
+        © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> &bull; แผนที่ 3D วิทยาลัยเทคนิคพัทลุง
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== Info / Navigation Modal ==================== -->
+  <div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalTitle">ข้อมูล</h3>
+        <button type="button" class="modal-close" id="btnCloseModal" aria-label="ปิดหน้าต่าง">×</button>
+      </div>
+      <div class="modal-body" id="modalBody">
+        <!-- Dynamic content -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. College Configuration & Category Definitions
+      // =========================================================================
+      const COLLEGE_CONFIG = {
+        name: 'วิทยาลัยเทคนิคพัทลุง',
+        shortName: 'วท.พัทลุง',
+        center: [100.07877, 7.61802],
+        defaultZoom: 17,
+        defaultPitch: 60,
+        defaultBearing: -30,
+        farZoom: 13.8,
+        address: '248 ถนนราเมศวร์ ตำบลคูหาสวรรค์ อำเภอเมืองพัทลุง จังหวัดพัทลุง 93000',
+        phone: '0 7461 3066',
+        website: 'https://www.ptl.ac.th'
+      };
+
+      const CATEGORIES = {
+        admin: {
+          key: 'admin',
+          label: 'อาคารบริหาร',
+          bottomLabel: 'สนง. / หน่วยงาน',
+          color: '#1565C0'
+        },
+        classroom: {
+          key: 'classroom',
+          label: 'อาคารเรียน',
+          bottomLabel: 'อาคารเรียน',
+          color: '#2E7D32'
+        },
+        workshop: {
+          key: 'workshop',
+          label: 'โรงฝึกงาน',
+          bottomLabel: 'โรงฝึกงาน',
+          color: '#E65100'
+        },
+        it: {
+          key: 'it',
+          label: 'ห้องปฏิบัติการ IT',
+          bottomLabel: 'ห้อง IT',
+          color: '#00838F'
+        },
+        facility: {
+          key: 'facility',
+          label: 'สิ่งอำนวยความสะดวก',
+          bottomLabel: 'สิ่งอำนวยความสะดวก',
+          color: '#4527A0'
+        }
+      };
+
+      // =========================================================================
+      // 2. Campus Buildings Data (24 Buildings around [100.07877, 7.61802])
+      // =========================================================================
+      const buildings = [
+        {
+          id: 1,
+          name: 'อาคารอำนวยการ',
+          nameEn: 'Administration Building',
+          category: 'admin',
+          color: '#1565C0',
+          height: 15,
+          floors: '4 ชั้น',
+          hours: '08:00 - 16:30 น.',
+          desc: 'ศูนย์กลางการบริหารงานของวิทยาลัย งานทะเบียน งานการเงิน ประชาสัมพันธ์ และห้องประชุมผู้บริหาร',
+          coords: [[100.07820, 7.61850], [100.07860, 7.61850], [100.07860, 7.61830], [100.07820, 7.61830]]
+        },
+        {
+          id: 2,
+          name: 'อาคารเรียน 1',
+          nameEn: 'Building 1',
+          category: 'classroom',
+          color: '#2E7D32',
+          height: 18,
+          floors: '5 ชั้น',
+          hours: '07:30 - 17:30 น.',
+          desc: 'อาคารเรียนหลักสำหรับหมวดวิชาสามัญสัมพันธ์ ภาษาไทย ภาษาอังกฤษ คณิตศาสตร์ และวิทยาศาสตร์',
+          coords: [[100.07870, 7.61860], [100.07920, 7.61860], [100.07920, 7.61845], [100.07870, 7.61845]]
+        },
+        {
+          id: 3,
+          name: 'อาคารเรียน 2',
+          nameEn: 'Building 2',
+          category: 'classroom',
+          color: '#2E7D32',
+          height: 18,
+          floors: '5 ชั้น',
+          hours: '07:30 - 17:30 น.',
+          desc: 'อาคารเรียนรวมระดับ ปวช. และ ปวส. พร้อมห้องบรรยายและห้องพักครู',
+          coords: [[100.07870, 7.61840], [100.07920, 7.61840], [100.07920, 7.61825], [100.07870, 7.61825]]
+        },
+        {
+          id: 4,
+          name: 'อาคารเรียน 3',
+          nameEn: 'Building 3',
+          category: 'classroom',
+          color: '#2E7D32',
+          height: 15,
+          floors: '4 ชั้น',
+          hours: '07:30 - 17:30 น.',
+          desc: 'อาคารเรียนสายช่างเทคนิคพื้นฐาน เขียนแบบเทคนิค และห้องเรียนทฤษฎีช่างอุตสาหกรรม',
+          coords: [[100.07870, 7.61820], [100.07920, 7.61820], [100.07920, 7.61805], [100.07870, 7.61805]]
+        },
+        {
+          id: 5,
+          name: 'อาคารเรียน 4 (พาณิชยกรรม)',
+          nameEn: 'Building 4 - Commerce',
+          category: 'classroom',
+          color: '#6A1B9A',
+          height: 18,
+          floors: '5 ชั้น',
+          hours: '07:30 - 17:30 น.',
+          desc: 'อาคารประเภทวิชาบริหารธุรกิจและการพาณิชยกรรม แผนกวิชาการบัญชี การตลาด และการจัดการสำนักงาน',
+          coords: [[100.07930, 7.61860], [100.07975, 7.61860], [100.07975, 7.61845], [100.07930, 7.61845]]
+        },
+        {
+          id: 6,
+          name: 'โรงฝึกงานช่างยนต์',
+          nameEn: 'Auto Mechanic Workshop',
+          category: 'workshop',
+          color: '#E65100',
+          height: 8,
+          floors: '1-2 ชั้น (โถงสูง)',
+          hours: '08:00 - 16:30 น.',
+          desc: 'อาคารฝึกปฏิบัติแผนกวิชาช่างยนต์ เครื่องยนต์ดีเซล-เบนซิน ระบบส่งกำลัง และยานยนต์สมัยใหม่',
+          coords: [[100.07770, 7.61810], [100.07810, 7.61810], [100.07810, 7.61790], [100.07770, 7.61790]]
+        },
+        {
+          id: 7,
+          name: 'โรงฝึกงานช่างกลโรงงาน',
+          nameEn: 'Machine Shop Workshop',
+          category: 'workshop',
+          color: '#E65100',
+          height: 8,
+          floors: '1-2 ชั้น (โถงสูง)',
+          hours: '08:00 - 16:30 น.',
+          desc: 'อาคารฝึกปฏิบัติแผนกวิชาช่างกลโรงงาน งานกลึง กัด ไส เจียระไน และเครื่องจักรกล CNC',
+          coords: [[100.07770, 7.61785], [100.07810, 7.61785], [100.07810, 7.61765], [100.07770, 7.61765]]
+        },
+        {
+          id: 8,
+          name: 'โรงฝึกงานช่างเชื่อมโลหะ',
+          nameEn: 'Welding Workshop',
+          category: 'workshop',
+          color: '#E65100',
+          height: 8,
+          floors: '1-2 ชั้น (โถงสูง)',
+          hours: '08:00 - 16:30 น.',
+          desc: 'อาคารฝึกปฏิบัติแผนกวิชาช่างเชื่อมโลหะ งานเชื่อมไฟฟ้า เชื่อมอาร์กอน (TIG/MIG) และโครงสร้างโลหะ',
+          coords: [[100.07770, 7.61760], [100.07810, 7.61760], [100.07810, 7.61740], [100.07770, 7.61740]]
+        },
+        {
+          id: 9,
+          name: 'โรงฝึกงานช่างไฟฟ้ากำลัง',
+          nameEn: 'Electrical Workshop',
+          category: 'workshop',
+          color: '#F57F17',
+          height: 10,
+          floors: '2 ชั้น',
+          hours: '08:00 - 16:30 น.',
+          desc: 'อาคารปฏิบัติการแผนกวิชาช่างไฟฟ้ากำลัง การติดตั้งไฟฟ้าภายในอาคาร มอเตอร์ไฟฟ้า และระบบควบคุมอัตโนมัติ',
+          coords: [[100.07820, 7.61790], [100.07860, 7.61790], [100.07860, 7.61770], [100.07820, 7.61770]]
+        },
+        {
+          id: 10,
+          name: 'โรงฝึกงานช่างอิเล็กทรอนิกส์',
+          nameEn: 'Electronics Workshop',
+          category: 'workshop',
+          color: '#F57F17',
+          height: 10,
+          floors: '2 ชั้น',
+          hours: '08:00 - 16:30 น.',
+          desc: 'อาคารปฏิบัติการแผนกวิชาช่างอิเล็กทรอนิกส์ วงจรดิจิทัล ไมโครคอนโทรลเลอร์ และระบบสื่อสาร',
+          coords: [[100.07820, 7.61765], [100.07860, 7.61765], [100.07860, 7.61745], [100.07820, 7.61745]]
+        },
+        {
+          id: 11,
+          name: 'อาคารช่างก่อสร้าง',
+          nameEn: 'Construction Dept.',
+          category: 'workshop',
+          color: '#E65100',
+          height: 10,
+          floors: '2 ชั้น',
+          hours: '08:00 - 16:30 น.',
+          desc: 'อาคารปฏิบัติการแผนกวิชาช่างก่อสร้าง งานสำรวจ งานคอนกรีต งานไม้ และการเขียนแบบสถาปัตยกรรม',
+          coords: [[100.07820, 7.61740], [100.07860, 7.61740], [100.07860, 7.61720], [100.07820, 7.61720]]
+        },
+        {
+          id: 12,
+          name: 'อาคารคอมพิวเตอร์ธุรกิจ',
+          nameEn: 'Business Computer Bldg.',
+          category: 'it',
+          color: '#00838F',
+          height: 15,
+          floors: '4 ชั้น',
+          hours: '08:00 - 17:00 น.',
+          desc: 'ห้องปฏิบัติการคอมพิวเตอร์ธุรกิจ พัฒนาซอฟต์แวร์ กราฟิกดีไซน์ และพาณิชย์อิเล็กทรอนิกส์',
+          coords: [[100.07930, 7.61840], [100.07975, 7.61840], [100.07975, 7.61825], [100.07930, 7.61825]]
+        },
+        {
+          id: 13,
+          name: 'อาคารเทคโนโลยีสารสนเทศ',
+          nameEn: 'IT Building',
+          category: 'it',
+          color: '#00838F',
+          height: 15,
+          floors: '4 ชั้น',
+          hours: '08:00 - 17:00 น.',
+          desc: 'ศูนย์ปฏิบัติการแผนกวิชาเทคโนโลยีสารสนเทศและเทคโนโลยีคอมพิวเตอร์ เครือข่าย และสื่อดิจิทัล',
+          coords: [[100.07930, 7.61820], [100.07975, 7.61820], [100.07975, 7.61805], [100.07930, 7.61805]]
+        },
+        {
+          id: 14,
+          name: 'หอประชุม',
+          nameEn: 'Auditorium',
+          category: 'facility',
+          color: '#AD1457',
+          height: 12,
+          floors: '2 ชั้น (โถงประชุม)',
+          hours: '08:00 - 17:00 น.',
+          desc: 'หอประชุมขนาดใหญ่สำหรับพิธีการสำคัญ ปฐมนิเทศ การประชุมวิชาการ และกิจกรรมนักศึกษา',
+          coords: [[100.07870, 7.61900], [100.07930, 7.61900], [100.07930, 7.61880], [100.07870, 7.61880]]
+        },
+        {
+          id: 15,
+          name: 'โรงอาหาร',
+          nameEn: 'Canteen',
+          category: 'facility',
+          color: '#FF6F00',
+          height: 6,
+          floors: '1 ชั้น',
+          hours: '06:30 - 15:30 น.',
+          desc: 'ศูนย์อาหารและเครื่องดื่มสำหรับนักศึกษาและบุคลากร ถูกสุขลักษณะ ราคาย่อมเยา',
+          coords: [[100.07940, 7.61900], [100.07980, 7.61900], [100.07980, 7.61885], [100.07940, 7.61885]]
+        },
+        {
+          id: 16,
+          name: 'สนามกีฬา',
+          nameEn: 'Sports Field',
+          category: 'facility',
+          color: '#33691E',
+          height: 1,
+          floors: 'ลานกีฬากลางแจ้ง',
+          hours: '06:00 - 19:00 น.',
+          desc: 'สนามฟุตบอลและลานออกกำลังกายกลางแจ้ง ใช้สำหรับวิชาพลศึกษาและกิจกรรมกีฬาสีประจำปี',
+          coords: [[100.07870, 7.61780], [100.07920, 7.61780], [100.07920, 7.61750], [100.07870, 7.61750]]
+        },
+        {
+          id: 17,
+          name: 'ห้องสมุด',
+          nameEn: 'Library',
+          category: 'facility',
+          color: '#4527A0',
+          height: 12,
+          floors: '3 ชั้น',
+          hours: '08:00 - 16:30 น.',
+          desc: 'แหล่งค้นคว้าตำราวิชาชีพ วารสาร หนังสืออ่านเสริม และพื้นที่นั่งอ่านเงียบสงบ',
+          coords: [[100.07820, 7.61870], [100.07860, 7.61870], [100.07860, 7.61855], [100.07820, 7.61855]]
+        },
+        {
+          id: 18,
+          name: 'อาคารอาหารและโภชนาการ',
+          nameEn: 'Food & Nutrition Bldg.',
+          category: 'classroom',
+          color: '#2E7D32',
+          height: 12,
+          floors: '3 ชั้น',
+          hours: '08:00 - 16:30 น.',
+          desc: 'อาคารเรียนและห้องครัวฝึกปฏิบัติแผนกวิชาอาหารและโภชนาการ เบเกอรี่ และศิลปะการประกอบอาหาร',
+          coords: [[100.07930, 7.61800], [100.07975, 7.61800], [100.07975, 7.61785], [100.07930, 7.61785]]
+        },
+        {
+          id: 19,
+          name: 'อาคารแฟชั่นและสิ่งทอ',
+          nameEn: 'Fashion & Textile Bldg.',
+          category: 'classroom',
+          color: '#6A1B9A',
+          height: 12,
+          floors: '3 ชั้น',
+          hours: '08:00 - 16:30 น.',
+          desc: 'อาคารปฏิบัติการแผนกวิชาแฟชั่นและสิ่งทอ การออกแบบเครื่องแต่งกาย ตัดเย็บ และงานผ้าพื้นถิ่น',
+          coords: [[100.07930, 7.61780], [100.07975, 7.61780], [100.07975, 7.61765], [100.07930, 7.61765]]
+        },
+        {
+          id: 20,
+          name: 'อาคารเมคคาทรอนิกส์',
+          nameEn: 'Mechatronics Bldg.',
+          category: 'workshop',
+          color: '#F57F17',
+          height: 12,
+          floors: '3 ชั้น',
+          hours: '08:00 - 16:30 น.',
+          desc: 'ศูนย์ฝึกปฏิบัติแผนกวิชาช่างเมคคาทรอนิกส์และหุ่นยนต์ ระบบนิวแมติกส์ PLC และแขนกลอุตสาหกรรม',
+          coords: [[100.07770, 7.61835], [100.07810, 7.61835], [100.07810, 7.61815], [100.07770, 7.61815]]
+        },
+        {
+          id: 21,
+          name: 'ป้อมยาม / ประตูหน้า',
+          nameEn: 'Main Gate',
+          category: 'facility',
+          color: '#757575',
+          height: 4,
+          floors: '1 ชั้น',
+          hours: 'ตลอด 24 ชั่วโมง',
+          desc: 'ทางเข้า-ออกหลักฝั่งถนนราเมศวร์ จุดตรวจรักษาความปลอดภัยและติดต่อสอบถามสำหรับผู้มาเยือน',
+          coords: [[100.07870, 7.61920], [100.07885, 7.61920], [100.07885, 7.61915], [100.07870, 7.61915]]
+        },
+        {
+          id: 22,
+          name: 'อาคารโลจิสติกส์',
+          nameEn: 'Logistics Bldg.',
+          category: 'classroom',
+          color: '#6A1B9A',
+          height: 12,
+          floors: '3 ชั้น',
+          hours: '08:00 - 16:30 น.',
+          desc: 'อาคารเรียนแผนกวิชาการจัดการโลจิสติกส์และซัพพลายเชน การบริหารคลังสินค้าและขนส่งสมัยใหม่',
+          coords: [[100.07930, 7.61760], [100.07975, 7.61760], [100.07975, 7.61745], [100.07930, 7.61745]]
+        },
+        {
+          id: 23,
+          name: 'อาคารการโรงแรม',
+          nameEn: 'Hospitality Bldg.',
+          category: 'classroom',
+          color: '#6A1B9A',
+          height: 12,
+          floors: '3 ชั้น',
+          hours: '08:00 - 16:30 น.',
+          desc: 'อาคารเรียนและห้องปฏิบัติการจำลองแผนกวิชาการโรงแรมและการท่องเที่ยว งานส่วนหน้าและงานบริการ',
+          coords: [[100.07930, 7.61740], [100.07975, 7.61740], [100.07975, 7.61725], [100.07930, 7.61725]]
+        },
+        {
+          id: 24,
+          name: 'ศูนย์วิทยบริการ',
+          nameEn: 'Learning Resource Center',
+          category: 'facility',
+          color: '#4527A0',
+          height: 18,
+          floors: '5 ชั้น',
+          hours: '08:00 - 17:00 น.',
+          desc: 'ศูนย์วิทยบริการและสื่อดิจิทัล ห้องปฏิบัติการค้นคว้าด้วยตนเอง และห้องอบรมสัมมนา',
+          // Positioned cleanly north of Building 1 to prevent 3D polygon overlap
+          coords: [[100.07870, 7.61877], [100.07920, 7.61877], [100.07920, 7.61864], [100.07870, 7.61864]]
+        }
+      ];
+
+      // =========================================================================
+      // 3. Geometry & Formatting Helpers
+      // =========================================================================
+      function getPolygonCentroid(coords) {
+        let sumLng = 0;
+        let sumLat = 0;
+        for (const [lng, lat] of coords) {
+          sumLng += lng;
+          sumLat += lat;
+        }
+        return [sumLng / coords.length, sumLat / coords.length];
+      }
+
+      // Compute centroids once for fast lookup
+      buildings.forEach((b) => {
+        b.centroid = getPolygonCentroid(b.coords);
+      });
+
+      // Strictly format coordinates in Thai only (no English Lat/Lng/N/E labels)
+      function formatThaiCoords(lat, lng) {
+        return `ละติจูด ${lat.toFixed(5)}° น. | ลองจิจูด ${lng.toFixed(5)}° ตอ.`;
+      }
+
+      // Calculate lighter tint for hover state
+      function lightenHex(hex, amount = 0.22) {
+        const clean = hex.replace('#', '');
+        const num = parseInt(clean, 16);
+        const r = Math.min(255, Math.round(((num >> 16) & 255) + (255 - ((num >> 16) & 255)) * amount));
+        const g = Math.min(255, Math.round(((num >> 8) & 255) + (255 - ((num >> 8) & 255)) * amount));
+        const b = Math.min(255, Math.round((num & 255) + (255 - (num & 255)) * amount));
+        return `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`;
+      }
+
+      // Build RFC 7946 closed GeoJSON FeatureCollection for 3D extrusion
+      function buildBuildingsGeoJSON() {
+        return {
+          type: 'FeatureCollection',
+          features: buildings.map((b) => ({
+            type: 'Feature',
+            id: b.id, // Required for MapLibre feature-state
+            properties: {
+              id: b.id,
+              name: b.name,
+              category: b.category,
+              color: b.color,
+              hoverColor: lightenHex(b.color, 0.25),
+              height: b.height
+            },
+            geometry: {
+              type: 'Polygon',
+              coordinates: [[...b.coords, b.coords[0]]]
+            }
+          }))
+        };
+      }
+
+      // Build campus boundary, internal roads, and sports track for visual grounding
+      function buildCampusContextGeoJSON() {
+        return {
+          type: 'FeatureCollection',
+          features: [
+            // Campus outer perimeter
+            {
+              type: 'Feature',
+              properties: { kind: 'ground' },
+              geometry: {
+                type: 'Polygon',
+                coordinates: [[
+                  [100.07752, 7.61928],
+                  [100.07994, 7.61928],
+                  [100.07994, 7.61708],
+                  [100.07752, 7.61708],
+                  [100.07752, 7.61928]
+                ]]
+              }
+            },
+            // Internal campus roads / walkways between building columns
+            {
+              type: 'Feature',
+              properties: { kind: 'road' },
+              geometry: {
+                type: 'LineString',
+                coordinates: [[100.07765, 7.61908], [100.07982, 7.61908]]
+              }
+            },
+            {
+              type: 'Feature',
+              properties: { kind: 'road' },
+              geometry: {
+                type: 'LineString',
+                coordinates: [[100.07865, 7.61920], [100.07865, 7.61715]]
+              }
+            },
+            {
+              type: 'Feature',
+              properties: { kind: 'road' },
+              geometry: {
+                type: 'LineString',
+                coordinates: [[100.07925, 7.61908], [100.07925, 7.61715]]
+              }
+            },
+            {
+              type: 'Feature',
+              properties: { kind: 'road' },
+              geometry: {
+                type: 'LineString',
+                coordinates: [[100.07815, 7.61908], [100.07815, 7.61715]]
+              }
+            },
+            {
+              type: 'Feature',
+              properties: { kind: 'road' },
+              geometry: {
+                type: 'LineString',
+                coordinates: [[100.07765, 7.61802], [100.07982, 7.61802]]
+              }
+            },
+            // Sports field inner track markings (#16)
+            {
+              type: 'Feature',
+              properties: { kind: 'track' },
+              geometry: {
+                type: 'LineString',
+                coordinates: [
+                  [100.07875, 7.61776],
+                  [100.07915, 7.61776],
+                  [100.07915, 7.61754],
+                  [100.07875, 7.61754],
+                  [100.07875, 7.61776]
+                ]
+              }
+            }
+          ]
+        };
+      }
+
+      // Haversine distance in meters
+      function distanceMeters(coordA, coordB) {
+        const R = 6371000;
+        const toRad = (deg) => (deg * Math.PI) / 180;
+        const dLat = toRad(coordB[1] - coordA[1]);
+        const dLng = toRad(coordB[0] - coordA[0]);
+        const a =
+          Math.sin(dLat / 2) ** 2 +
+          Math.cos(toRad(coordA[1])) * Math.cos(toRad(coordB[1])) * Math.sin(dLng / 2) ** 2;
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      }
+
+      // =========================================================================
+      // 4. Application State
+      // =========================================================================
+      const state = {
+        activeCategories: new Set(Object.keys(CATEGORIES)),
+        searchQuery: '',
+        selectedId: null,
+        hoveredId: null,
+        is3D: true,
+        markers: new Map(), // id -> { marker, element, building }
+        activePopup: null,
+        mapLoaded: false
+      };
+
+      // =========================================================================
+      // 5. Initialize MapLibre GL JS (OSM Raster Tiles + 3D Fill-Extrusion)
+      // =========================================================================
+      const osmStyle = {
+        version: 8,
+        sources: {
+          osm: {
+            type: 'raster',
+            tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+            tileSize: 256,
+            attribution: '&copy; OpenStreetMap contributors'
+          }
+        },
+        layers: [
+          {
+            id: 'osm',
+            type: 'raster',
+            source: 'osm',
+            paint: {
+              'raster-saturation': -0.12,
+              'raster-contrast': 0.04
+            }
+          }
+        ],
+        light: {
+          anchor: 'map',
+          color: '#ffffff',
+          intensity: 0.45,
+          position: [1.5, 135, 45]
+        }
+      };
+
+      const map = new maplibregl.Map({
+        container: 'map',
+        style: osmStyle,
+        center: COLLEGE_CONFIG.center,
+        zoom: COLLEGE_CONFIG.defaultZoom,
+        pitch: COLLEGE_CONFIG.defaultPitch,
+        bearing: COLLEGE_CONFIG.defaultBearing,
+        maxPitch: 85,
+        minZoom: 5,
+        maxZoom: 20,
+        antialias: true,
+        attributionControl: false
+      });
+
+      // DOM References
+      const els = {
+        sidebar: document.getElementById('sidebar'),
+        sidebarBackdrop: document.getElementById('sidebarBackdrop'),
+        btnOpenSidebar: document.getElementById('btnOpenSidebar'),
+        btnCloseSidebar: document.getElementById('btnCloseSidebar'),
+        searchInput: document.getElementById('searchInput'),
+        btnClearSearch: document.getElementById('btnClearSearch'),
+        btnCollegeCenter: document.getElementById('btnCollegeCenter'),
+        btnZoomFar: document.getElementById('btnZoomFar'),
+        sidebarFilterList: document.getElementById('sidebarFilterList'),
+        btnSelectAllCats: document.getElementById('btnSelectAllCats'),
+        btnClearAllCats: document.getElementById('btnClearAllCats'),
+        buildingList: document.getElementById('buildingList'),
+        buildingCountBadge: document.getElementById('buildingCountBadge'),
+        bottomBar: document.getElementById('bottomBar'),
+        coordText: document.getElementById('coordText'),
+        routeBanner: document.getElementById('routeBanner'),
+        routeSummaryText: document.getElementById('routeSummaryText'),
+        btnClearRoute: document.getElementById('btnClearRoute'),
+        btnZoomIn: document.getElementById('btnZoomIn'),
+        btnZoomOut: document.getElementById('btnZoomOut'),
+        btnToggle2D3D: document.getElementById('btnToggle2D3D'),
+        btnToggleLabels: document.getElementById('btnToggleLabels'),
+        btnResetBearing: document.getElementById('btnResetBearing'),
+        compassIcon: document.getElementById('compassIcon'),
+        btnFullscreen: document.getElementById('btnFullscreen'),
+        fullscreenLabel: document.getElementById('fullscreenLabel'),
+        mapWrapper: document.getElementById('mapWrapper'),
+        modalOverlay: document.getElementById('modalOverlay'),
+        modalTitle: document.getElementById('modalTitle'),
+        modalBody: document.getElementById('modalBody'),
+        btnCloseModal: document.getElementById('btnCloseModal')
+      };
+
+      // =========================================================================
+      // 6. Map Layers & Markers Setup
+      // =========================================================================
+      map.on('load', () => {
+        state.mapLoaded = true;
+
+        // Campus boundary & roads
+        map.addSource('campus-context', {
+          type: 'geojson',
+          data: buildCampusContextGeoJSON()
+        });
+
+        map.addLayer({
+          id: 'campus-ground',
+          type: 'fill',
+          source: 'campus-context',
+          filter: ['==', ['get', 'kind'], 'ground'],
+          paint: {
+            'fill-color': '#f1f5e8',
+            'fill-opacity': 0.52
+          }
+        });
+
+        map.addLayer({
+          id: 'campus-border',
+          type: 'line',
+          source: 'campus-context',
+          filter: ['==', ['get', 'kind'], 'ground'],
+          paint: {
+            'line-color': '#1a237e',
+            'line-width': 2,
+            'line-dasharray': [4, 3],
+            'line-opacity': 0.55
+          }
+        });
+
+        map.addLayer({
+          id: 'campus-roads',
+          type: 'line',
+          source: 'campus-context',
+          filter: ['==', ['get', 'kind'], 'road'],
+          paint: {
+            'line-color': '#cbd5e1',
+            'line-width': ['interpolate', ['linear'], ['zoom'], 15, 2, 18, 8],
+            'line-opacity': 0.85
+          }
+        });
+
+        map.addLayer({
+          id: 'sports-track',
+          type: 'line',
+          source: 'campus-context',
+          filter: ['==', ['get', 'kind'], 'track'],
+          paint: {
+            'line-color': '#ffffff',
+            'line-width': 2,
+            'line-opacity': 0.9
+          }
+        });
+
+        // 3D Buildings GeoJSON source
+        map.addSource('buildings', {
+          type: 'geojson',
+          data: buildBuildingsGeoJSON()
+        });
+
+        // Building footprint shadow / base outline
+        map.addLayer({
+          id: 'buildings-footprint',
+          type: 'line',
+          source: 'buildings',
+          paint: {
+            'line-color': '#0f172a',
+            'line-width': 1.5,
+            'line-opacity': 0.25
+          }
+        });
+
+        // Main 3D Fill-Extrusion Layer
+        map.addLayer({
+          id: 'buildings-3d',
+          type: 'fill-extrusion',
+          source: 'buildings',
+          paint: {
+            'fill-extrusion-color': [
+              'case',
+              ['boolean', ['feature-state', 'selected'], false],
+              '#FFB300',
+              ['boolean', ['feature-state', 'hover'], false],
+              ['get', 'hoverColor'],
+              ['get', 'color']
+            ],
+            'fill-extrusion-height': ['get', 'height'],
+            'fill-extrusion-base': 0,
+            'fill-extrusion-opacity': 0.92,
+            'fill-extrusion-vertical-gradient': true
+          }
+        });
+
+        // Highlight outline for selected building
+        map.addLayer({
+          id: 'buildings-selected-outline',
+          type: 'line',
+          source: 'buildings',
+          filter: ['==', ['get', 'id'], -1],
+          paint: {
+            'line-color': '#F59E0B',
+            'line-width': 3.5,
+            'line-opacity': 0.95
+          }
+        });
+
+        // Internal campus route line source & layer
+        map.addSource('campus-route', {
+          type: 'geojson',
+          data: { type: 'FeatureCollection', features: [] }
+        });
+
+        map.addLayer({
+          id: 'campus-route-line',
+          type: 'line',
+          source: 'campus-route',
+          layout: {
+            'line-cap': 'round',
+            'line-join': 'round'
+          },
+          paint: {
+            'line-color': '#1a237e',
+            'line-width': 5,
+            'line-dasharray': [2, 1.4],
+            'line-opacity': 0.92
+          }
+        });
+
+        // Create Map Markers for each of the 24 buildings
+        createBuildingMarkers();
+
+        // Create overview pin for far zoom
+        createOverviewPin();
+
+        // Bind 3D building polygon interactions
+        bindPolygonInteractions();
+
+        // Initial sync
+        applyFiltersAndRender();
+      });
+
+      function createBuildingMarkers() {
+        buildings.forEach((b) => {
+          const el = document.createElement('div');
+          el.className = 'building-marker';
+          el.setAttribute('data-building-id', b.id);
+          el.setAttribute('title', `${b.id}. ${b.name}`);
+
+          const circle = document.createElement('span');
+          circle.className = 'marker-circle';
+          circle.style.backgroundColor = b.color;
+          circle.textContent = String(b.id);
+
+          const label = document.createElement('span');
+          label.className = 'marker-label';
+          label.style.backgroundColor = b.color;
+          label.textContent = b.name;
+
+          el.appendChild(circle);
+          el.appendChild(label);
+
+          el.addEventListener('mouseenter', () => setHoverBuilding(b.id));
+          el.addEventListener('mouseleave', () => setHoverBuilding(null));
+          el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            selectBuilding(b.id, true);
+          });
+
+          const marker = new maplibregl.Marker({
+            element: el,
+            anchor: 'center',
+            offset: [0, -6]
+          })
+            .setLngLat(b.centroid)
+            .addTo(map);
+
+          state.markers.set(b.id, { marker, element: el, building: b });
+        });
+      }
+
+      function createOverviewPin() {
+        const pin = document.createElement('div');
+        pin.className = 'college-overview-pin';
+        pin.innerHTML = `
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FBC02D" stroke-width="2.4">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+          </svg>
+          <span>วิทยาลัยเทคนิคพัทลุง</span>
+        `;
+        pin.addEventListener('click', () => flyToCollegeCenter());
+
+        new maplibregl.Marker({ element: pin, anchor: 'bottom' })
+          .setLngLat(COLLEGE_CONFIG.center)
+          .addTo(map);
+      }
+
+      function bindPolygonInteractions() {
+        map.on('mousemove', 'buildings-3d', (e) => {
+          map.getCanvas().style.cursor = 'pointer';
+          if (e.features && e.features.length > 0) {
+            const id = e.features[0].properties.id;
+            if (state.hoveredId !== id) {
+              setHoverBuilding(id);
+            }
+          }
+        });
+
+        map.on('mouseleave', 'buildings-3d', () => {
+          map.getCanvas().style.cursor = '';
+          setHoverBuilding(null);
+        });
+
+        map.on('click', 'buildings-3d', (e) => {
+          if (e.features && e.features.length > 0) {
+            const id = e.features[0].properties.id;
+            selectBuilding(id, true);
+          }
+        });
+
+        map.on('click', (e) => {
+          const features = map.queryRenderedFeatures(e.point, { layers: ['buildings-3d'] });
+          if (!features.length) {
+            clearSelection();
+          }
+        });
+      }
+
+      // Live Thai Coordinates & Zoom/Bearing HUD updates
+      map.on('mousemove', (e) => {
+        els.coordText.textContent = `พิกัด: ${formatThaiCoords(e.lngLat.lat, e.lngLat.lng)}`;
+      });
+
+      map.on('move', () => {
+        const bearing = map.getBearing();
+        els.compassIcon.style.transform = `rotate(${-bearing}deg)`;
+        const zoom = map.getZoom();
+        if (zoom < 15.6) {
+          els.mapWrapper.classList.add('map-zoomed-out');
+        } else {
+          els.mapWrapper.classList.remove('map-zoomed-out');
+        }
+      });
+
+      map.on('moveend', () => {
+        const center = map.getCenter();
+        els.coordText.textContent = `พิกัดศูนย์กลาง: ${formatThaiCoords(center.lat, center.lng)}`;
+      });
+
+      // =========================================================================
+      // 7. Filtering, Hover, Selection & Popup Logic
+      // =========================================================================
+      function getMatchingBuildings() {
+        const q = state.searchQuery.trim().toLowerCase();
+        return buildings.filter((b) => {
+          const catOk = state.activeCategories.has(b.category);
+          if (!catOk) return false;
+          if (!q) return true;
+          return (
+            b.name.toLowerCase().includes(q) ||
+            b.nameEn.toLowerCase().includes(q) ||
+            b.desc.toLowerCase().includes(q) ||
+            String(b.id) === q ||
+            CATEGORIES[b.category].label.toLowerCase().includes(q)
+          );
+        });
+      }
+
+      function setHoverBuilding(id) {
+        if (state.hoveredId !== null) {
+          if (state.mapLoaded) {
+            map.setFeatureState({ source: 'buildings', id: state.hoveredId }, { hover: false });
+          }
+          const prevEntry = state.markers.get(state.hoveredId);
+          if (prevEntry) prevEntry.element.classList.remove('is-hovered');
+        }
+
+        state.hoveredId = id;
+
+        if (id !== null) {
+          if (state.mapLoaded) {
+            map.setFeatureState({ source: 'buildings', id }, { hover: true });
+          }
+          const nextEntry = state.markers.get(id);
+          if (nextEntry) nextEntry.element.classList.add('is-hovered');
+        }
+      }
+
+      function clearSelection(closePopup = true) {
+        if (state.selectedId !== null) {
+          if (state.mapLoaded) {
+            map.setFeatureState({ source: 'buildings', id: state.selectedId }, { selected: false });
+            map.setFilter('buildings-selected-outline', ['==', ['get', 'id'], -1]);
+          }
+          const prevEntry = state.markers.get(state.selectedId);
+          if (prevEntry) prevEntry.element.classList.remove('is-selected');
+          state.selectedId = null;
+          renderBuildingList();
+        }
+        if (closePopup && state.activePopup) {
+          const p = state.activePopup;
+          state.activePopup = null;
+          p.remove();
+        }
+      }
+
+      function selectBuilding(id, shouldFly = true) {
+        const building = buildings.find((b) => b.id === id);
+        if (!building) return;
+
+        // Clear previous selected feature state without tearing down list twice
+        if (state.selectedId !== null) {
+          if (state.mapLoaded) {
+            map.setFeatureState({ source: 'buildings', id: state.selectedId }, { selected: false });
+          }
+          const prevEntry = state.markers.get(state.selectedId);
+          if (prevEntry) prevEntry.element.classList.remove('is-selected');
+        }
+
+        state.selectedId = id;
+
+        // Make sure its category and search visibility are enabled if selected from directory/modal
+        let filterChanged = false;
+        if (!state.activeCategories.has(building.category)) {
+          state.activeCategories.add(building.category);
+          filterChanged = true;
+        }
+        if (state.searchQuery && !getMatchingBuildings().some((b) => b.id === id)) {
+          state.searchQuery = '';
+          els.searchInput.value = '';
+          els.btnClearSearch.classList.remove('visible');
+          filterChanged = true;
+        }
+        if (filterChanged) {
+          applyFiltersAndRender();
+        }
+
+        if (state.mapLoaded) {
+          map.setFeatureState({ source: 'buildings', id }, { selected: true });
+          map.setFilter('buildings-selected-outline', ['==', ['get', 'id'], id]);
+        }
+
+        const entry = state.markers.get(id);
+        if (entry) entry.element.classList.add('is-selected');
+
+        // Highlight item in sidebar list & scroll gently into view
+        renderBuildingList();
+        const activeSidebarEl = els.buildingList.querySelector(`.building-item[data-id="${id}"]`);
+        if (activeSidebarEl) {
+          activeSidebarEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        if (shouldFly) {
+          map.flyTo({
+            center: building.centroid,
+            zoom: 18.2,
+            pitch: state.is3D ? 62 : 0,
+            bearing: map.getBearing(),
+            duration: 900,
+            essential: true
+          });
+        }
+
+        openBuildingPopup(building);
+
+        // Close mobile sidebar after selecting so user sees map
+        if (window.innerWidth <= 768) {
+          closeMobileSidebar();
+        }
+      }
+
+      function openBuildingPopup(b) {
+        if (state.activePopup) {
+          const prev = state.activePopup;
+          state.activePopup = null;
+          prev.remove();
+        }
+
+        const catLabel = CATEGORIES[b.category].label;
+        const [lng, lat] = b.centroid;
+        const thaiCoords = formatThaiCoords(lat, lng);
+
+        const html = `
+          <div class="popup-header" style="background:${b.color};">
+            <div class="popup-num-badge">${b.id}</div>
+            <div>
+              <div class="popup-title">${b.name}</div>
+              <span class="popup-cat-badge">${catLabel}</span>
+            </div>
+          </div>
+          <div class="popup-body">
+            <p class="popup-desc">${b.desc}</p>
+            <div class="popup-specs">
+              <div class="popup-spec-item">
+                <span>ความสูง / ชั้น</span>
+                <strong>${b.height} ม. (${b.floors})</strong>
+              </div>
+              <div class="popup-spec-item">
+                <span>เวลาเปิดบริการ</span>
+                <strong>${b.hours}</strong>
+              </div>
+            </div>
+            <div class="popup-coords">พิกัด: ${thaiCoords}</div>
+            <div class="popup-actions">
+              <button type="button" class="popup-btn popup-btn-zoom" data-popup-zoom="${b.id}">
+                ซูมดูอาคาร
+              </button>
+              <button type="button" class="popup-btn popup-btn-nav" data-popup-nav="${b.id}">
+                นำทางมาที่นี่
+              </button>
+            </div>
+          </div>
+        `;
+
+        const popup = new maplibregl.Popup({
+          offset: [0, -18],
+          closeButton: true,
+          closeOnClick: false
+        })
+          .setLngLat(b.centroid)
+          .setHTML(html)
+          .addTo(map);
+
+        state.activePopup = popup;
+
+        popup.on('close', () => {
+          if (state.activePopup === popup) {
+            state.activePopup = null;
+            clearSelection(false);
+          }
+        });
+
+        // Wire popup action buttons safely
+        const popupEl = popup.getElement();
+        const zoomBtn = popupEl.querySelector(`[data-popup-zoom="${b.id}"]`);
+        const navBtn = popupEl.querySelector(`[data-popup-nav="${b.id}"]`);
+
+        if (zoomBtn) {
+          zoomBtn.addEventListener('click', () => {
+            map.flyTo({
+              center: b.centroid,
+              zoom: 19,
+              pitch: 65,
+              duration: 750
+            });
+          });
+        }
+
+        if (navBtn) {
+          navBtn.addEventListener('click', () => {
+            openModal('navigate', b.id);
+          });
+        }
+      }
+
+      // =========================================================================
+      // 8. UI Rendering & Synchronization (Sidebar + Bottom Bar + Map)
+      // =========================================================================
+      function renderFilterControls() {
+        // Count per category
+        const counts = {};
+        Object.keys(CATEGORIES).forEach((k) => { counts[k] = 0; });
+        buildings.forEach((b) => { counts[b.category]++; });
+
+        // Sidebar checkboxes
+        els.sidebarFilterList.innerHTML = Object.values(CATEGORIES)
+          .map((cat) => {
+            const checked = state.activeCategories.has(cat.key);
+            return `
+              <label class="filter-item">
+                <span class="filter-item-left">
+                  <input type="checkbox" data-cat-check="${cat.key}" ${checked ? 'checked' : ''} />
+                  <span class="cat-dot" style="background:${cat.color};"></span>
+                  <span>${cat.label}</span>
+                </span>
+                <span class="cat-count">${counts[cat.key]}</span>
+              </label>
+            `;
+          })
+          .join('');
+
+        // Bind checkbox events
+        els.sidebarFilterList.querySelectorAll('input[data-cat-check]').forEach((input) => {
+          input.addEventListener('change', (e) => {
+            const catKey = e.target.getAttribute('data-cat-check');
+            if (e.target.checked) {
+              state.activeCategories.add(catKey);
+            } else {
+              state.activeCategories.delete(catKey);
+            }
+            applyFiltersAndRender();
+          });
+        });
+
+        // Bottom bar toggle buttons
+        els.bottomBar.innerHTML = Object.values(CATEGORIES)
+          .map((cat) => {
+            const active = state.activeCategories.has(cat.key);
+            const activeStyle = active
+              ? `background:${cat.color}; border-color:${cat.color}; color:#ffffff;`
+              : `color:#475569;`;
+            const dotColor = active ? '#ffffff' : cat.color;
+            return `
+              <button
+                type="button"
+                class="bottom-cat-btn ${active ? 'active' : ''}"
+                data-bottom-cat="${cat.key}"
+                style="${activeStyle}"
+                title="เปิด/ปิดการแสดง ${cat.label}"
+              >
+                <span class="bottom-cat-dot" style="background:${dotColor};"></span>
+                <span>${cat.bottomLabel}</span>
+              </button>
+            `;
+          })
+          .join('');
+
+        els.bottomBar.querySelectorAll('[data-bottom-cat]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const catKey = btn.getAttribute('data-bottom-cat');
+            if (state.activeCategories.has(catKey)) {
+              state.activeCategories.delete(catKey);
+            } else {
+              state.activeCategories.add(catKey);
+            }
+            applyFiltersAndRender();
+          });
+        });
+      }
+
+      function renderBuildingList() {
+        const matched = getMatchingBuildings();
+        els.buildingCountBadge.textContent = `${matched.length} แห่ง`;
+
+        if (matched.length === 0) {
+          els.buildingList.innerHTML = `
+            <div class="empty-state">
+              ไม่พบอาคารที่ตรงกับเงื่อนไขหรือคำค้นหา
+            </div>
+          `;
+          return;
+        }
+
+        els.buildingList.innerHTML = matched
+          .map((b) => {
+            const activeClass = state.selectedId === b.id ? 'active' : '';
+            const catLabel = CATEGORIES[b.category].label;
+            return `
+              <div class="building-item ${activeClass}" data-id="${b.id}" role="button" tabindex="0">
+                <div class="building-num" style="background:${b.color};">${b.id}</div>
+                <div class="building-info">
+                  <div class="building-name">${b.name}</div>
+                  <div class="building-meta">
+                    <span>${catLabel}</span>
+                    <span>&bull;</span>
+                    <span>สูง ${b.height} ม.</span>
+                  </div>
+                </div>
+                <svg class="building-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </div>
+            `;
+          })
+          .join('');
+
+        els.buildingList.querySelectorAll('.building-item').forEach((item) => {
+          const id = Number(item.getAttribute('data-id'));
+          item.addEventListener('click', () => selectBuilding(id, true));
+          item.addEventListener('mouseenter', () => setHoverBuilding(id));
+          item.addEventListener('mouseleave', () => setHoverBuilding(null));
+          item.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              selectBuilding(id, true);
+            }
+          });
+        });
+      }
+
+      function applyFiltersAndRender() {
+        const matched = getMatchingBuildings();
+        const visibleIds = new Set(matched.map((b) => b.id));
+
+        // Update MapLibre layer filters
+        if (state.mapLoaded) {
+          const idList = Array.from(visibleIds);
+          const filterExpr = idList.length > 0
+            ? ['in', ['get', 'id'], ['literal', idList]]
+            : ['==', ['get', 'id'], -999];
+
+          map.setFilter('buildings-3d', filterExpr);
+          map.setFilter('buildings-footprint', filterExpr);
+          map.setFilter(
+            'buildings-selected-outline',
+            state.selectedId !== null && visibleIds.has(state.selectedId)
+              ? ['==', ['get', 'id'], state.selectedId]
+              : ['==', ['get', 'id'], -1]
+          );
+        }
+
+        // Update Marker visibility
+        state.markers.forEach(({ element }, id) => {
+          if (visibleIds.has(id)) {
+            element.classList.remove('is-hidden');
+          } else {
+            element.classList.add('is-hidden');
+          }
+        });
+
+        // Close popup if selected building was hidden
+        if (state.selectedId !== null && !visibleIds.has(state.selectedId) && state.activePopup) {
+          const p = state.activePopup;
+          state.activePopup = null;
+          p.remove();
+        }
+
+        renderFilterControls();
+        renderBuildingList();
+      }
+
+      // =========================================================================
+      // 9. Camera Presets & Map Controls
+      // =========================================================================
+      function flyToCollegeCenter() {
+        state.is3D = true;
+        els.btnToggle2D3D.textContent = '3D';
+        map.flyTo({
+          center: COLLEGE_CONFIG.center,
+          zoom: COLLEGE_CONFIG.defaultZoom,
+          pitch: COLLEGE_CONFIG.defaultPitch,
+          bearing: COLLEGE_CONFIG.defaultBearing,
+          duration: 1100,
+          essential: true
+        });
+      }
+
+      function flyToFarView() {
+        map.flyTo({
+          center: COLLEGE_CONFIG.center,
+          zoom: COLLEGE_CONFIG.farZoom,
+          pitch: 20,
+          bearing: 0,
+          duration: 1200,
+          essential: true
+        });
+      }
+
+      // Sidebar Quick Buttons
+      els.btnCollegeCenter.addEventListener('click', () => {
+        flyToCollegeCenter();
+        if (window.innerWidth <= 768) closeMobileSidebar();
+      });
+
+      els.btnZoomFar.addEventListener('click', () => {
+        flyToFarView();
+        if (window.innerWidth <= 768) closeMobileSidebar();
+      });
+
+      // Search Input Events
+      els.searchInput.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        els.btnClearSearch.classList.toggle('visible', state.searchQuery.length > 0);
+        applyFiltersAndRender();
+      });
+
+      els.searchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          const matched = getMatchingBuildings();
+          if (matched.length > 0) {
+            selectBuilding(matched[0].id, true);
+          }
+        }
+      });
+
+      els.btnClearSearch.addEventListener('click', () => {
+        state.searchQuery = '';
+        els.searchInput.value = '';
+        els.btnClearSearch.classList.remove('visible');
+        applyFiltersAndRender();
+        els.searchInput.focus();
+      });
+
+      // Category Select All / Hide All
+      els.btnSelectAllCats.addEventListener('click', () => {
+        Object.keys(CATEGORIES).forEach((k) => state.activeCategories.add(k));
+        applyFiltersAndRender();
+      });
+
+      els.btnClearAllCats.addEventListener('click', () => {
+        state.activeCategories.clear();
+        applyFiltersAndRender();
+      });
+
+      // Accordion Toggles
+      document.querySelectorAll('[data-accordion]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-accordion');
+          const sec = document.getElementById(targetId);
+          if (sec) sec.classList.toggle('collapsed');
+        });
+      });
+
+      // Bottom-Right Map Controls
+      els.btnZoomIn.addEventListener('click', () => map.zoomIn({ duration: 300 }));
+      els.btnZoomOut.addEventListener('click', () => map.zoomOut({ duration: 300 }));
+
+      els.btnToggle2D3D.addEventListener('click', () => {
+        state.is3D = !state.is3D;
+        els.btnToggle2D3D.textContent = state.is3D ? '3D' : '2D';
+        map.easeTo({
+          pitch: state.is3D ? COLLEGE_CONFIG.defaultPitch : 0,
+          bearing: state.is3D ? COLLEGE_CONFIG.defaultBearing : 0,
+          duration: 600
+        });
+      });
+
+      els.btnToggleLabels.addEventListener('click', () => {
+        const hidden = els.mapWrapper.classList.toggle('map-hide-labels');
+        els.btnToggleLabels.style.color = hidden ? '#94a3b8' : '';
+      });
+
+      els.btnResetBearing.addEventListener('click', () => {
+        flyToCollegeCenter();
+      });
+
+      els.btnFullscreen.addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      });
+
+      document.addEventListener('fullscreenchange', () => {
+        const isFs = Boolean(document.fullscreenElement);
+        els.fullscreenLabel.textContent = isFs ? 'ออกจากเต็มจอ' : 'โปรแกรมเต็มจอ';
+      });
+
+      // Mobile Drawer Toggle
+      function openMobileSidebar() {
+        els.sidebar.classList.add('open');
+        els.sidebarBackdrop.classList.add('active');
+      }
+
+      function closeMobileSidebar() {
+        els.sidebar.classList.remove('open');
+        els.sidebarBackdrop.classList.remove('active');
+      }
+
+      els.btnOpenSidebar.addEventListener('click', openMobileSidebar);
+      els.btnCloseSidebar.addEventListener('click', closeMobileSidebar);
+      els.sidebarBackdrop.addEventListener('click', closeMobileSidebar);
+
+      // Clear Campus Route
+      els.btnClearRoute.addEventListener('click', () => {
+        if (state.mapLoaded && map.getSource('campus-route')) {
+          map.getSource('campus-route').setData({ type: 'FeatureCollection', features: [] });
+        }
+        els.routeBanner.classList.remove('visible');
+      });
+
+      // =========================================================================
+      // 10. Info & Navigation Modals
+      // =========================================================================
+      document.querySelectorAll('[data-modal]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          openModal(btn.getAttribute('data-modal'));
+        });
+      });
+
+      function openModal(type, preselectBuildingId = null) {
+        if (type === 'directory') {
+          els.modalTitle.textContent = 'สารบบอาคารทั้งหมด (24 แห่ง)';
+          els.modalBody.innerHTML = `
+            <p style="margin-bottom:10px; color:#64748b;">คลิกที่แถวของอาคารเพื่อเลื่อนแผนที่ไปยังตำแหน่งอาคารนั้นทันที</p>
+            <table class="directory-table">
+              <thead>
+                <tr>
+                  <th>เลขที่</th>
+                  <th>ชื่ออาคาร</th>
+                  <th>หมวดหมู่</th>
+                  <th>ความสูง</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${buildings.map((b) => `
+                  <tr class="directory-row" data-dir-id="${b.id}">
+                    <td><strong style="color:${b.color};">#${b.id}</strong></td>
+                    <td>${b.name}</td>
+                    <td>${CATEGORIES[b.category].label}</td>
+                    <td>${b.height} ม. (${b.floors})</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          `;
+          els.modalBody.querySelectorAll('[data-dir-id]').forEach((row) => {
+            row.addEventListener('click', () => {
+              const id = Number(row.getAttribute('data-dir-id'));
+              closeModal();
+              selectBuilding(id, true);
+            });
+          });
+        } else if (type === 'about') {
+          els.modalTitle.textContent = 'ความน่าสนใจข้อมูลอาคาร วิทยาลัยเทคนิคพัทลุง';
+          els.modalBody.innerHTML = `
+            <p><strong>วิทยาลัยเทคนิคพัทลุง (วท.พัทลุง)</strong> เป็นสถานศึกษาสังกัดสำนักงานคณะกรรมการการอาชีวศึกษา ตั้งอยู่เลขที่ 248 ถนนราเมศวร์ ตำบลคูหาสวรรค์ อำเภอเมืองพัทลุง จังหวัดพัทลุง 93000</p>
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px 14px; margin:12px 0;">
+              <strong>สรุปโครงสร้างอาคารภายในแผนที่ 3 มิติ</strong>
+              <ul style="margin:6px 0 0 18px;">
+                <li><strong>อาคารบริหาร (1 แห่ง):</strong> อาคารอำนวยการ</li>
+                <li><strong>อาคารเรียน (8 แห่ง):</strong> อาคารเรียน 1–4, อาหารและโภชนาการ, แฟชั่นและสิ่งทอ, โลจิสติกส์, การโรงแรม</li>
+                <li><strong>โรงฝึกงาน (7 แห่ง):</strong> ช่างยนต์, ช่างกลโรงงาน, ช่างเชื่อมโลหะ, ไฟฟ้ากำลัง, อิเล็กทรอนิกส์, ก่อสร้าง, เมคคาทรอนิกส์</li>
+                <li><strong>ห้องปฏิบัติการ IT (2 แห่ง):</strong> คอมพิวเตอร์ธุรกิจ และเทคโนโลยีสารสนเทศ</li>
+                <li><strong>สิ่งอำนวยความสะดวก (6 แห่ง):</strong> หอประชุม, โรงอาหาร, สนามกีฬา, ห้องสมุด, ศูนย์วิทยบริการ, ป้อมยาม/ประตูหน้า</li>
+              </ul>
+            </div>
+            <p><strong>ช่องทางติดต่อ:</strong> โทรศัพท์ ${COLLEGE_CONFIG.phone} &bull; เว็บไซต์ <a href="${COLLEGE_CONFIG.website}" target="_blank" rel="noopener">ptl.ac.th</a></p>
+          `;
+        } else if (type === 'navigate') {
+          const defaultDest = preselectBuildingId || 1;
+          const optionsHtml = buildings
+            .map((b) => `<option value="${b.id}">${b.id}. ${b.name}</option>`)
+            .join('');
+
+          els.modalTitle.textContent = 'นำทางมายังวิทยาลัยและภายในพื้นที่';
+          els.modalBody.innerHTML = `
+            <div class="nav-form-grid">
+              <div>
+                <label class="nav-label" for="routeFromSelect">จุดเริ่มต้นภายในวิทยาลัย</label>
+                <select id="routeFromSelect" class="nav-select">${optionsHtml}</select>
+              </div>
+              <div>
+                <label class="nav-label" for="routeToSelect">จุดหมายปลายทาง</label>
+                <select id="routeToSelect" class="nav-select">${optionsHtml}</select>
+              </div>
+              <button type="button" class="modal-primary-btn" id="btnPlotCampusRoute">
+                แสดงเส้นทางเดินภายในวิทยาลัยบนแผนที่ 3D
+              </button>
+            </div>
+            <div style="border-top:1px solid #e2e8f0; padding-top:14px;">
+              <strong>นำทางจากภายนอกมายังวิทยาลัยเทคนิคพัทลุง</strong>
+              <p style="color:#64748b; margin:4px 0 10px;">
+                พิกัดปลายทาง: ${formatThaiCoords(COLLEGE_CONFIG.center[1], COLLEGE_CONFIG.center[0])}
+              </p>
+              <a
+                class="modal-outline-btn"
+                href="https://www.google.com/maps/dir/?api=1&destination=${COLLEGE_CONFIG.center[1]},${COLLEGE_CONFIG.center[0]}"
+                target="_blank"
+                rel="noopener"
+              >
+                เปิดระบบนำทางผ่าน Google Maps
+              </a>
+            </div>
+          `;
+
+          const fromSelect = document.getElementById('routeFromSelect');
+          const toSelect = document.getElementById('routeToSelect');
+          fromSelect.value = '21'; // Main Gate default start
+          toSelect.value = String(defaultDest);
+
+          document.getElementById('btnPlotCampusRoute').addEventListener('click', () => {
+            const fromB = buildings.find((b) => b.id === Number(fromSelect.value));
+            const toB = buildings.find((b) => b.id === Number(toSelect.value));
+            if (!fromB || !toB) return;
+
+            plotInternalRoute(fromB, toB);
+            closeModal();
+          });
+        } else if (type === 'help') {
+          els.modalTitle.textContent = 'วิธีใช้งานแผนที่ 3 มิติ';
+          els.modalBody.innerHTML = `
+            <ul style="margin-left:18px; display:flex; flex-direction:column; gap:8px;">
+              <li><strong>เลื่อนแผนที่:</strong> คลิกซ้ายค้างแล้วลาก หรือใช้นิ้วเลื่อนบนมือถือ</li>
+              <li><strong>หมุนและเอียงมุมมอง 3 มิติ:</strong> คลิกขวาค้างแล้วลาก หรือกด <code>Ctrl + ลากเมาส์</code></li>
+              <li><strong>ซูมเข้า-ออก:</strong> หมุนลูกกลิ้งเมาส์ หรือกดปุ่ม <code>+</code> / <code>-</code> ด้านขวาล่าง</li>
+              <li><strong>ดูข้อมูลอาคาร:</strong> คลิกที่ตัวอาคาร 3 มิติ ป้ายชื่อ หรือรายชื่อในแถบด้านซ้าย</li>
+              <li><strong>ค้นหาและกรอง:</strong> พิมพ์ชื่ออาคารในช่องค้นหา หรือคลิกแถบหมวดหมู่ด้านล่างเพื่อซ่อน/แสดงเฉพาะกลุ่ม</li>
+              <li><strong>ดูตำแหน่งมุมกว้าง:</strong> กดปุ่ม <em>"ที่ตั้งบนแผนที่ไกลๆ"</em> เพื่อดูตำแหน่งวิทยาลัยในอำเภอเมืองพัทลุง และกด <em>"ที่ตั้งวิทยาลัย"</em> เพื่อกลับมาที่อาคาร 3 มิติ</li>
+            </ul>
+          `;
+        } else if (type === 'tech') {
+          els.modalTitle.textContent = 'โปรแกรมและเทคโนโลยีที่ใช้';
+          els.modalBody.innerHTML = `
+            <ul style="margin-left:18px; display:flex; flex-direction:column; gap:8px;">
+              <li><strong>MapLibre GL JS (v4.7.1):</strong> เอ็นจินเรนเดอร์แผนที่ WebGL แบบ 3 มิติความเร็วสูง พร้อมชั้นข้อมูล <code>fill-extrusion</code></li>
+              <li><strong>OpenStreetMap Raster Tiles:</strong> ข้อมูลแผนที่ถนนและบริบทโดยรอบจากชุมชน OpenStreetMap</li>
+              <li><strong>GeoJSON 3D Vector Model:</strong> ข้อมูลรูปหลายเหลี่ยม (Polygon) และความสูงอาคารทั้ง 24 แห่ง</li>
+              <li><strong>Single Page Application (HTML5 / CSS3 / JavaScript):</strong> ทำงานบนเบราว์เซอร์โดยไม่ต้องติดตั้งปลั๊กอินเพิ่มเติม รองรับทั้งคอมพิวเตอร์และมือถือ</li>
+              <li><strong>Google Fonts (Prompt):</strong> แบบอักษรภาษาไทยที่อ่านง่ายและคมชัด</li>
+            </ul>
+          `;
+        }
+
+        els.modalOverlay.classList.add('open');
+      }
+
+      function plotInternalRoute(fromB, toB) {
+        if (!state.mapLoaded) return;
+
+        // Route via central avenue coordinate so path follows campus corridors nicely
+        const midY = (fromB.centroid[1] + toB.centroid[1]) / 2;
+        const routeCoords = fromB.id === toB.id
+          ? [fromB.centroid]
+          : [
+              fromB.centroid,
+              [fromB.centroid[0], midY],
+              [toB.centroid[0], midY],
+              toB.centroid
+            ];
+
+        map.getSource('campus-route').setData({
+          type: 'FeatureCollection',
+          features: [
+            {
+              type: 'Feature',
+              geometry: {
+                type: 'LineString',
+                coordinates: routeCoords
+              }
+            }
+          ]
+        });
+
+        let totalDist = 0;
+        for (let i = 0; i < routeCoords.length - 1; i++) {
+          totalDist += distanceMeters(routeCoords[i], routeCoords[i + 1]);
+        }
+        const walkMins = Math.max(1, Math.round(totalDist / 70));
+
+        els.routeSummaryText.textContent =
+          `เส้นทาง: ${fromB.name} → ${toB.name} (ประมาณ ${Math.round(totalDist)} ม. / ~${walkMins} นาที)`;
+        els.routeBanner.classList.add('visible');
+
+        // Fit camera cleanly to show both start and destination
+        const bounds = new maplibregl.LngLatBounds();
+        routeCoords.forEach((c) => bounds.extend(c));
+        map.fitBounds(bounds, {
+          padding: { top: 90, bottom: 110, left: 60, right: 60 },
+          pitch: 52,
+          maxZoom: 18.2,
+          duration: 1000
+        });
+      }
+
+      function closeModal() {
+        els.modalOverlay.classList.remove('open');
+      }
+
+      els.btnCloseModal.addEventListener('click', closeModal);
+      els.modalOverlay.addEventListener('click', (e) => {
+        if (e.target === els.modalOverlay) closeModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeModal();
+      });
+
+      // Render initial sidebar controls immediately while map tiles load
+      renderFilterControls();
+      renderBuildingList();
+    })();
+  </script>
+</body>
+</html>
