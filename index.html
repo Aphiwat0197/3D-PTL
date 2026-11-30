@@ -2061,13 +2061,13 @@
           nameEn: 'Computer Tech, Electronics & Mechatronics Bldg.',
           category: 'it',
           color: '#00838F',
-          roofStyle: 'modern-tall',
-          wallColor: '#f1f5f9',
-          height: 18,
-          wallHeight: 15.5,
+          roofStyle: 'comptech-4f',
+          wallColor: '#f8fafc',
+          height: 17.5,
+          wallHeight: 15.2,
           floors: '4 ชั้น',
           hours: '08:00 - 17:00 น.',
-          desc: 'อาคารปฏิบัติการรวม 3 แผนก: แผนกวิชาเทคโนโลยีคอมพิวเตอร์, แผนกวิชาช่างอิเล็กทรอนิกส์ และแผนกวิชาเมคคาทรอนิกส์และหุ่นยนต์',
+          desc: 'อาคารเรียน 4 ชั้นสีขาวมีกันสาดยื่นทุกระดับชั้นและหลังคาเมทัลชีทสีฟ้าเทา: แผนกวิชาเทคโนโลยีคอมพิวเตอร์, ช่างอิเล็กทรอนิกส์ และเมคคาทรอนิกส์ฯ',
           uv: [0.835, 0.055, 0.945, 0.435]
         },
 
@@ -2185,14 +2185,14 @@
           nameEn: 'Norah Ville Hotel & Hospitality Dept.',
           category: 'classroom',
           color: '#6A1B9A',
-          roofStyle: 'hip-red',
-          wallColor: '#f6efe4',
-          height: 13,
-          wallHeight: 9.5,
-          floors: '3 ชั้น',
+          roofStyle: 'norah-hotel',
+          wallColor: '#ecd2b9',
+          height: 16,
+          wallHeight: 12.6,
+          floors: '4 ชั้น',
           hours: 'ตลอด 24 ชั่วโมง (โรงแรม)',
-          desc: 'โรงแรมโนราห์วิลล์ (Norah Ville Hotel) ศูนย์ฝึกปฏิบัติงานจริงของแผนกวิชาการโรงแรมและการท่องเที่ยว',
-          uv: [0.515, 0.83, 0.72, 0.92]
+          desc: 'อาคารปฏิบัติการเรียนการสอน 4 ชั้น โรงแรมโนราห์วิลล์ (Norah Ville Hotel) แผนกวิชาการโรงแรมและการท่องเที่ยว พร้อมมุขทางเข้าหลังคาจั่วแดงและระเบียงพัก',
+          uv: [0.515, 0.825, 0.72, 0.91]
         },
         {
           id: 25,
@@ -2211,18 +2211,18 @@
         },
         {
           id: 26,
-          name: 'ป้อมยาม (ประตูทางเข้าหลัก)',
-          nameEn: 'Main Gate & Guard Post',
+          name: 'ประตูทางเข้าหลัก / ป้อมยาม',
+          nameEn: 'Main Entrance Arch & Guard Post',
           category: 'admin',
           color: '#1565C0',
-          roofStyle: 'hip-red',
-          wallColor: '#f1f5f9',
-          height: 4.5,
-          wallHeight: 3.0,
-          floors: '1 ชั้น',
+          roofStyle: 'main-gate',
+          wallColor: '#ebd0b5',
+          height: 9,
+          wallHeight: 0.4,
+          floors: 'ซุ้มประตูทรงไทย + ป้อมยามคู่',
           hours: 'ตลอด 24 ชั่วโมง',
-          desc: 'ป้อมยามรักษาความปลอดภัย ประตูทางเข้า-ออกหลักของวิทยาลัยฝั่งถนนราเมศวร์',
-          uv: [0.402, 0.855, 0.434, 0.92]
+          desc: 'ซุ้มประตูทางเข้า-ออกหลักฝั่งถนนราเมศวร์ หลังคากระเบื้องสีแดงทรงไทย 2 ชั้น พร้อมป้อมยามรักษาความปลอดภัยฝั่งซ้ายและขวา',
+          uv: [0.352, 0.875, 0.434, 0.935]
         }
       ];
 
@@ -2356,7 +2356,7 @@
           const th = bld.height;
 
           // Subtle architectural concrete plinth for normal buildings
-          if (bld.roofStyle !== 'field' && bld.roofStyle !== 'shed-grey') {
+          if (bld.roofStyle !== 'field' && bld.roofStyle !== 'shed-grey' && bld.roofStyle !== 'main-gate') {
             pushPart(bld.id, 0, 0.75, '#64748b', [u1 - 0.0012, v1 - 0.0012, u2 + 0.0012, v2 + 0.0012]);
           }
 
@@ -2370,6 +2370,71 @@
             const floors = wh >= 8 ? 3 : 2;
             addWindowBands(bld.id, u1, v1, u2, v2, wh, floors);
             addSteppedRoof(bld.id, u1, v1, u2, v2, wh, th, ['#334155', '#475569', '#64748b']);
+          } else if (bld.roofStyle === 'comptech-4f') {
+            // Image 4: 4-story white building with horizontal projecting sun-shade ledges,
+            // dark bronze window bays, stairwell core & slate-blue overhanging metal roof
+            for (let f = 0; f < 4; f++) {
+              const fb = 1.2 + f * 3.35;
+              // Dark bronze recessed window band
+              pushPart(bld.id, fb, fb + 1.85, '#44362d', [u1 - 0.0012, v1 - 0.0012, u2 + 0.0012, v2 + 0.0012]);
+              // Crisp white protruding concrete sun-shade / balcony ledge
+              if (f > 0) {
+                pushPart(bld.id, fb - 0.48, fb + 0.12, '#ffffff', [u1 - 0.0042, v1 - 0.0042, u2 + 0.0042, v2 + 0.0042]);
+              }
+            }
+            // Top concrete slab & north stairwell core
+            pushPart(bld.id, wh - 0.4, wh + 0.25, '#f1f5f9', [u1 - 0.0035, v1 - 0.0035, u2 + 0.0035, v2 + 0.0035]);
+            pushPart(bld.id, wh, th + 0.6, '#cbd5e1', [u1 + w * 0.1, v1, u2 - w * 0.1, v1 + d * 0.14]);
+            // Signature overhanging slate-blue metal roof (3 stepped pitched tiers)
+            addSteppedRoof(bld.id, u1 - 0.002, v1 - 0.002, u2 + 0.002, v2 + 0.002, wh + 0.25, th + 0.5, ['#3d6c8a', '#4f82a3', '#669bbd']);
+          } else if (bld.roofStyle === 'norah-hotel') {
+            // Image 2: Norah Ville Hotel - 4-story peach-cream walls, balcony floors,
+            // projecting front portico with columns & red gable roof, wide terracotta hip roof
+            for (let f = 0; f < 4; f++) {
+              const fb = 1.2 + f * 2.8;
+              pushPart(bld.id, fb, fb + 1.55, '#3b4252', [u1 - 0.0012, v1 - 0.0012, u2 + 0.0012, v2 + 0.0012]);
+              if (f >= 2) {
+                // Warm brown recessed hotel room balcony accents on floors 3 & 4
+                pushPart(bld.id, fb + 0.2, fb + 1.35, '#854d0e', [u1 + w * 0.08, v2 - 0.001, u2 - w * 0.08, v2 + 0.0015]);
+              }
+              // Cream balcony slab divider
+              pushPart(bld.id, fb + 1.55, fb + 2.05, '#f3dfcc', [u1 - 0.0028, v1 - 0.0028, u2 + 0.0028, v2 + 0.0028]);
+            }
+            // Dark brown front hotel signboard on left of 2nd floor
+            pushPart(bld.id, 3.6, 5.2, '#4a352a', [u1 + w * 0.16, v2, u1 + w * 0.36, v2 + 0.004]);
+            // Projecting Front Entrance Portico (facing South towards street)
+            const pu1 = u1 + w * 0.36;
+            const pu2 = u1 + w * 0.56;
+            const pv1 = v2;
+            const pv2 = v2 + 0.022;
+            // Two cream portico columns
+            pushPart(bld.id, 0, 4.6, '#ecd2b9', [pu1 + 0.004, pv2 - 0.007, pu1 + 0.011, pv2]);
+            pushPart(bld.id, 0, 4.6, '#ecd2b9', [pu2 - 0.011, pv2 - 0.007, pu2 - 0.004, pv2]);
+            // Portico ceiling slab & pitched red gable canopy roof
+            pushPart(bld.id, 4.4, 5.0, '#f5e6d8', [pu1 - 0.003, pv1, pu2 + 0.003, pv2 + 0.003]);
+            addSteppedRoof(bld.id, pu1 - 0.003, pv1, pu2 + 0.003, pv2 + 0.003, 5.0, 7.6, ['#b9382e', '#c94a3f', '#dc5f53']);
+            // Wide overhanging terracotta hip roof & cream eave soffit
+            pushPart(bld.id, wh - 0.3, wh + 0.2, '#f5e6d8', [u1 - 0.005, v1 - 0.005, u2 + 0.005, v2 + 0.005]);
+            addSteppedRoof(bld.id, u1 - 0.004, v1 - 0.004, u2 + 0.004, v2 + 0.004, wh + 0.2, th, ['#b9382e', '#c94a3f', '#dc5f53']);
+            pushPart(bld.id, th - 0.2, th + 0.35, '#991b1b', [u1 + w * 0.25, v1 + d * 0.42, u2 - w * 0.25, v2 - d * 0.42]);
+          } else if (bld.roofStyle === 'main-gate') {
+            // Image 3: Elevated twin-pillar Thai double-tier red roof arch over entrance road + twin guard booths
+            // 1) Left guard booth + blue sign board
+            pushPart(bld.id, 0, 3.0, '#ebd0b5', [0.338, 0.895, 0.358, 0.930]);
+            pushPart(bld.id, 1.1, 2.3, '#334155', [0.337, 0.902, 0.359, 0.924]);
+            pushPart(bld.id, 0.6, 2.5, '#1d4ed8', [0.328, 0.918, 0.342, 0.932]); // Blue info sign
+            addSteppedRoof(bld.id, 0.335, 0.892, 0.361, 0.933, 3.0, 4.9, ['#c94a3f', '#e05a4d']);
+            // 2) Right guard house (large red-roofed booth shown on aerial map)
+            pushPart(bld.id, 0, 3.2, '#ebd0b5', [0.398, 0.865, 0.432, 0.925]);
+            pushPart(bld.id, 1.1, 2.4, '#334155', [0.397, 0.875, 0.433, 0.915]);
+            addSteppedRoof(bld.id, 0.395, 0.862, 0.435, 0.928, 3.2, 5.4, ['#b9382e', '#c94a3f', '#e05a4d']);
+            // 3) Main overhead Arch Gate spanning across the road (u: 0.356..0.398)
+            pushPart(bld.id, 0, 5.4, '#94a3b8', [0.356, 0.903, 0.364, 0.919]); // Left concrete arch pillar
+            pushPart(bld.id, 0, 5.4, '#94a3b8', [0.390, 0.903, 0.398, 0.919]); // Right concrete arch pillar
+            pushPart(bld.id, 5.0, 5.6, '#cbd5e1', [0.354, 0.900, 0.400, 0.922]); // Overhead lintel beam
+            // Double-tier Thai red-tile arch roof over roadway
+            addSteppedRoof(bld.id, 0.352, 0.897, 0.402, 0.925, 5.6, 7.8, ['#b9382e', '#c94a3f']);
+            addSteppedRoof(bld.id, 0.362, 0.902, 0.392, 0.920, 7.6, 9.2, ['#c94a3f', '#dc5f53']);
           } else if (bld.roofStyle === 'dome-red') {
             // Honeycomb Dome: corner steel columns + stepped vaulted terracotta dome
             const cw = w * 0.08;
@@ -2453,27 +2518,23 @@
         return { type: 'FeatureCollection', features };
       }
 
-      // 3D Landscape Elements: Central Shrine Park, Fountain, and Tree-Lined Avenues
+      // 3D Landscape Elements: Central Shrine Park, Fountain, College Front Granite Sign + Flagpoles,
+      // Perimeter Fences, and Tree-Lined Avenues
       function buildCampusLandscape3DGeoJSON() {
         const features = [];
+        const addBox = (b, h, color, rect, opacity = 0.96) => {
+          features.push({
+            type: 'Feature',
+            properties: { b, h, color, opacity },
+            geometry: { type: 'Polygon', coordinates: [closeRing(campusRect(...rect))] }
+          });
+        };
 
         // Central park lawn & walkway around Buddha & Vishvakarman shrines
-        features.push({
-          type: 'Feature',
-          properties: { b: 0, h: 0.25, color: '#66bb6a', opacity: 0.9 },
-          geometry: { type: 'Polygon', coordinates: [closeRing(campusRect(0.415, 0.585, 0.632, 0.705))] }
-        });
-        // Paved cross walkways inside central park
-        features.push({
-          type: 'Feature',
-          properties: { b: 0.25, h: 0.38, color: '#e2e8f0', opacity: 0.95 },
-          geometry: { type: 'Polygon', coordinates: [closeRing(campusRect(0.415, 0.635, 0.632, 0.655))] }
-        });
-        features.push({
-          type: 'Feature',
-          properties: { b: 0.25, h: 0.38, color: '#e2e8f0', opacity: 0.95 },
-          geometry: { type: 'Polygon', coordinates: [closeRing(campusRect(0.514, 0.585, 0.534, 0.705))] }
-        });
+        addBox(0, 0.25, '#66bb6a', [0.415, 0.585, 0.632, 0.705], 0.9);
+        addBox(0.25, 0.38, '#e2e8f0', [0.415, 0.635, 0.632, 0.655], 0.95);
+        addBox(0.25, 0.38, '#e2e8f0', [0.514, 0.585, 0.534, 0.705], 0.95);
+
         // Fountain basin in center of park
         features.push({
           type: 'Feature',
@@ -2486,17 +2547,43 @@
           geometry: { type: 'Polygon', coordinates: [closeRing(campusOctagon(0.524, 0.645, 0.013, 0.018))] }
         });
 
+        // Image 1: College Front Red-Granite Monument Sign + 5 Flagpoles (South-West corner along Ramesuan Rd)
+        addBox(0, 0.55, '#cbd5e1', [0.032, 0.962, 0.168, 0.992]); // Stone steps base
+        // Red-brown granite walls with black trim & central pedimented gable
+        addBox(0.55, 3.2, '#1e293b', [0.036, 0.968, 0.164, 0.980]); // Black granite border
+        addBox(0.55, 3.1, '#882925', [0.064, 0.966, 0.136, 0.982]); // Central red granite panel
+        addBox(3.1, 4.4, '#882925', [0.080, 0.967, 0.120, 0.981]); // Raised gable center
+        addBox(3.2, 4.1, '#e2e8f0', [0.095, 0.966, 0.105, 0.983]); // Silver college seal emblem
+        // Stone pillars with stepped pyramid caps
+        [0.036, 0.060, 0.136, 0.160].forEach((pu) => {
+          addBox(0.55, 4.3, '#94a3b8', [pu, 0.965, pu + 0.008, 0.983]);
+          addBox(4.3, 4.8, '#cbd5e1', [pu + 0.001, 0.966, pu + 0.007, 0.982]);
+        });
+        // 5 Tall Flagpoles (alternating Thai & Royal yellow flags) behind the sign
+        [0.068, 0.084, 0.100, 0.116, 0.132].forEach((fu, idx) => {
+          addBox(0.5, 8.6, '#e2e8f0', [fu, 0.961, fu + 0.0022, 0.964]);
+          const flagColor = idx % 2 === 0 ? '#dc2626' : '#eab308';
+          addBox(7.2, 8.4, flagColor, [fu + 0.0022, 0.961, fu + 0.011, 0.964]);
+        });
+
+        // Image 4: Peach-cream & brown college perimeter fences along East & South edges
+        addBox(0, 1.9, '#ebd0b5', [0.962, 0.04, 0.969, 0.44]); // East fence outside Computer Tech (#16)
+        addBox(0, 2.2, '#b45309', [0.961, 0.04, 0.970, 0.046]);
+        addBox(0, 1.8, '#ebd0b5', [0.172, 0.968, 0.345, 0.975]); // South fence right of monument sign
+
         // 3D Trees lined along campus perimeter and main internal avenues
         const treeCoords = [];
         // North perimeter trees
         for (let u = 0.05; u <= 0.94; u += 0.055) treeCoords.push([u, 0.022]);
-        // South perimeter trees (along Ramesuan Rd)
-        for (let u = 0.05; u <= 0.35; u += 0.05) treeCoords.push([u, 0.972]);
-        for (let u = 0.45; u <= 0.73; u += 0.055) treeCoords.push([u, 0.962]);
+        // South perimeter trees (along Ramesuan Rd, avoiding sign)
+        for (let u = 0.18; u <= 0.34; u += 0.05) treeCoords.push([u, 0.965]);
+        for (let u = 0.46; u <= 0.72; u += 0.055) treeCoords.push([u, 0.955]);
         // West perimeter trees
         for (let v = 0.08; v <= 0.92; v += 0.075) treeCoords.push([0.022, v]);
+        // East perimeter trees outside Computer Tech
+        for (let v = 0.10; v <= 0.40; v += 0.09) treeCoords.push([0.976, v]);
         // Central North-South Avenue trees (both sides)
-        for (let v = 0.08; v <= 0.88; v += 0.08) {
+        for (let v = 0.08; v <= 0.84; v += 0.08) {
           treeCoords.push([0.356, v]);
           treeCoords.push([0.388, v]);
         }
