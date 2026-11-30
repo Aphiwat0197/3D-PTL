@@ -2512,6 +2512,18 @@
                 0.98
               );
             }
+            // Crisp white 3D pitch markings on top of turf
+            const pu1 = u1 + 0.012;
+            const pu2 = u2 - 0.012;
+            const pv1 = v1 + 0.018;
+            const pv2 = v2 - 0.018;
+            const lw = 0.0025;
+            const mv = (pv1 + pv2) / 2;
+            pushPart(bld.id, 0.42, 0.48, '#ffffff', [pu1, pv1, pu2, pv1 + lw]);
+            pushPart(bld.id, 0.42, 0.48, '#ffffff', [pu1, pv2 - lw, pu2, pv2]);
+            pushPart(bld.id, 0.42, 0.48, '#ffffff', [pu1, pv1, pu1 + lw, pv2]);
+            pushPart(bld.id, 0.42, 0.48, '#ffffff', [pu2 - lw, pv1, pu2, pv2]);
+            pushPart(bld.id, 0.42, 0.48, '#ffffff', [pu1, mv - lw / 2, pu2, mv + lw / 2]);
           }
         });
 
@@ -2987,7 +2999,7 @@
             'fill-extrusion-color': ['get', 'color'],
             'fill-extrusion-base': ['get', 'b'],
             'fill-extrusion-height': ['get', 'h'],
-            'fill-extrusion-opacity': ['get', 'opacity'],
+            'fill-extrusion-opacity': 0.95,
             'fill-extrusion-vertical-gradient': true
           }
         });
@@ -3045,7 +3057,7 @@
             'fill-extrusion-color': ['get', 'color'],
             'fill-extrusion-base': ['get', 'b'],
             'fill-extrusion-height': ['get', 'h'],
-            'fill-extrusion-opacity': ['get', 'opacity'],
+            'fill-extrusion-opacity': 0.96,
             'fill-extrusion-vertical-gradient': true
           }
         });
