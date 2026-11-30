@@ -850,7 +850,7 @@
     /* ==================== MapLibre Popup Styling ==================== */
     .maplibregl-popup {
       z-index: 120;
-      max-width: min(305px, calc(100vw - 28px)) !important;
+      max-width: min(315px, calc(100vw - 28px)) !important;
     }
 
     .maplibregl-popup-content {
@@ -931,8 +931,9 @@
 
     .popup-specs {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
+      grid-template-columns: 1.25fr 0.9fr;
+      align-items: start;
+      gap: 8px;
       background: #f8fafc;
       padding: 8px 10px;
       border-radius: 8px;
@@ -947,9 +948,12 @@
     }
 
     .popup-spec-item strong {
-      font-size: 12px;
+      display: block;
+      font-size: 11.5px;
       font-weight: 600;
       color: var(--text-main);
+      line-height: 1.38;
+      word-break: break-word;
     }
 
     .popup-coords {
@@ -1111,6 +1115,36 @@
       color: var(--primary);
     }
 
+    .satellite-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow-md);
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .satellite-btn:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    .satellite-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--accent);
+      box-shadow: 0 4px 14px rgba(26, 35, 126, 0.36);
+    }
+
     .fullscreen-btn {
       display: inline-flex;
       align-items: center;
@@ -1176,7 +1210,7 @@
 
     .modal-card {
       width: 100%;
-      max-width: 620px;
+      max-width: 640px;
       max-height: 86vh;
       background: #ffffff;
       border-radius: 14px;
@@ -1243,6 +1277,7 @@
       padding: 8px 8px;
       border-bottom: 1px solid var(--border);
       text-align: left;
+      vertical-align: top;
     }
 
     .directory-table th {
@@ -1389,6 +1424,11 @@
         right: 10px;
       }
 
+      .satellite-btn {
+        padding: 7px 10px;
+        font-size: 11px;
+      }
+
       .fullscreen-btn span {
         display: none;
       }
@@ -1448,7 +1488,7 @@
             type="text"
             id="searchInput"
             class="search-input"
-            placeholder="ค้นหาอาคาร หรือจุดสนใจ..."
+            placeholder="ค้นหาอาคาร หรือแผนกวิชา..."
             autocomplete="off"
           />
           <button class="search-clear" id="btnClearSearch" title="ล้างคำค้นหา" aria-label="ล้างคำค้นหา">×</button>
@@ -1509,7 +1549,7 @@
         <section class="buildings-section">
           <div class="section-heading">
             <span>รายชื่ออาคาร</span>
-            <span class="building-count-pill" id="buildingCountBadge">24 แห่ง</span>
+            <span class="building-count-pill" id="buildingCountBadge">26 แห่ง</span>
           </div>
           <div class="building-list" id="buildingList">
             <!-- Populated by JS -->
@@ -1547,19 +1587,19 @@
           </button>
           <div class="accordion-body">
             <div class="status-badge-row">
-              <span>แบบจำลองอาคาร 3 มิติ (24 หลัง)</span>
+              <span>แบบจำลองอาคาร 3 มิติ (26 แห่ง)</span>
               <span class="status-ok">สมบูรณ์</span>
             </div>
             <div class="status-badge-row">
-              <span>พิกัดอ้างอิงภูมิศาสตร์ (WGS 84)</span>
-              <span class="status-ok">พร้อมใช้งาน</span>
+              <span>ขอบเขตพื้นที่จริง (OSM way 1310655967)</span>
+              <span class="status-ok">ตรงพิกัด</span>
             </div>
             <div class="status-badge-row">
-              <span>แผนที่ฐาน OpenStreetMap</span>
+              <span>แผนที่ฐาน OSM / ภาพดาวเทียม</span>
               <span class="status-ok">ออนไลน์</span>
             </div>
             <p class="ref-meta-text" style="margin-top: 8px;">
-              ตำแหน่งและความสูงของอาคารจัดทำจากผังจำลองบริเวณวิทยาลัยเทคนิคพัทลุงเพื่อการนำเสนอเชิงโต้ตอบ
+              ตำแหน่งขอบเขตวิทยาลัย ถนนราเมศวร์ และอาคารทั้ง 26 แห่งจัดทำตามข้อมูล OpenStreetMap และภาพถ่ายดาวเทียมจริง
             </p>
           </div>
         </section>
@@ -1583,7 +1623,8 @@
           </button>
           <div class="accordion-body">
             <p class="ref-meta-text">
-              • แผนที่ฐานถนนและสถานที่โดย <strong>OpenStreetMap contributors</strong><br />
+              • แผนที่ฐานถนน ขอบเขตวิทยาลัย (way 1310655967) และถนนราเมศวร์ (way 959171862) โดย <strong>OpenStreetMap contributors</strong><br />
+              • ภาพถ่ายดาวเทียมความละเอียดสูงจาก <strong>ESRI World Imagery</strong><br />
               • ข้อมูลอาคารและแผนกวิชาอ้างอิงจากเว็บไซต์ <strong>วิทยาลัยเทคนิคพัทลุง (ptl.ac.th)</strong><br />
               • พิกัดเรขาคณิต 3 มิติแบบเวกเตอร์ GeoJSON แสดงผลด้วย MapLibre GL JS
             </p>
@@ -1618,7 +1659,7 @@
       <div class="coord-hud">
         <div class="hud-pill" id="coordDisplay" title="พิกัดภูมิศาสตร์บนแผนที่">
           <span class="hud-dot"></span>
-          <span id="coordText">พิกัด: ละติจูด 7.61802° น. | ลองจิจูด 100.07877° ตอ.</span>
+          <span id="coordText">พิกัด: ละติจูด 7.61810° น. | ลองจิจูด 100.07955° ตอ.</span>
         </div>
         <div class="route-banner" id="routeBanner">
           <span id="routeSummaryText">เส้นทางเดินภายในวิทยาลัย</span>
@@ -1631,8 +1672,20 @@
         <!-- Populated by JS -->
       </nav>
 
-      <!-- Bottom-Right Controls (Zoom, Tilt/Bearing Reset, Fullscreen) -->
+      <!-- Bottom-Right Controls (Satellite Toggle, Zoom, 2D/3D, Labels, Compass, Fullscreen) -->
       <div class="map-controls">
+        <button
+          type="button"
+          class="satellite-btn"
+          id="btnToggleSatellite"
+          title="สลับระหว่างแผนที่ถนนกับภาพถ่ายดาวเทียม"
+          aria-label="สลับภาพถ่ายดาวเทียม"
+          aria-pressed="false"
+        >
+          <span id="satelliteIcon" aria-hidden="true">🛰️</span>
+          <span id="satelliteLabel">ภาพดาวเทียม</span>
+        </button>
+
         <div class="control-group">
           <button type="button" class="ctrl-btn" id="btnZoomIn" title="ซูมเข้า (+)" aria-label="ซูมเข้า">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
@@ -1674,7 +1727,7 @@
       </div>
 
       <!-- Map Attribution Credit -->
-      <div class="map-credit">
+      <div class="map-credit" id="mapCredit">
         © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> &bull; แผนที่ 3D วิทยาลัยเทคนิคพัทลุง
       </div>
     </main>
@@ -1698,351 +1751,489 @@
       'use strict';
 
       // =========================================================================
-      // 1. College Configuration & Category Definitions
+      // 1. College Configuration, Tile URLs & Category Definitions
       // =========================================================================
       const COLLEGE_CONFIG = {
         name: 'วิทยาลัยเทคนิคพัทลุง',
         shortName: 'วท.พัทลุง',
-        center: [100.07877, 7.61802],
-        defaultZoom: 17,
-        defaultPitch: 60,
-        defaultBearing: -30,
+        center: [100.07962, 7.61812],
+        defaultZoom: 17.35,
+        defaultPitch: 58,
+        defaultBearing: -14,
         farZoom: 13.8,
         address: '248 ถนนราเมศวร์ ตำบลคูหาสวรรค์ อำเภอเมืองพัทลุง จังหวัดพัทลุง 93000',
         phone: '0 7461 3066',
         website: 'https://www.ptl.ac.th'
       };
 
+      const TILE_SOURCES = {
+        osm: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+        satellite: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}']
+      };
+
       const CATEGORIES = {
-        admin: {
-          key: 'admin',
-          label: 'อาคารบริหาร',
-          bottomLabel: 'สนง. / หน่วยงาน',
-          color: '#1565C0'
-        },
-        classroom: {
-          key: 'classroom',
-          label: 'อาคารเรียน',
-          bottomLabel: 'อาคารเรียน',
-          color: '#2E7D32'
-        },
-        workshop: {
-          key: 'workshop',
-          label: 'โรงฝึกงาน',
-          bottomLabel: 'โรงฝึกงาน',
-          color: '#E65100'
-        },
-        it: {
-          key: 'it',
-          label: 'ห้องปฏิบัติการ IT',
-          bottomLabel: 'ห้อง IT',
-          color: '#00838F'
-        },
-        facility: {
-          key: 'facility',
-          label: 'สิ่งอำนวยความสะดวก',
-          bottomLabel: 'สิ่งอำนวยความสะดวก',
-          color: '#4527A0'
-        }
+        admin:     { key: 'admin',     label: 'อาคารบริหาร',        bottomLabel: 'สนง./หน่วยงาน',      color: '#1565C0' },
+        classroom: { key: 'classroom', label: 'อาคารเรียน',         bottomLabel: 'อาคารเรียน',          color: '#2E7D32' },
+        workshop:  { key: 'workshop',  label: 'โรงฝึกงาน',          bottomLabel: 'โรงฝึกงาน',           color: '#E65100' },
+        it:        { key: 'it',        label: 'ห้องปฏิบัติการ IT',   bottomLabel: 'ห้อง IT',             color: '#00838F' },
+        facility:  { key: 'facility',  label: 'สิ่งอำนวยความสะดวก', bottomLabel: 'สิ่งอำนวยความสะดวก', color: '#4527A0' }
       };
 
       // =========================================================================
-      // 2. Campus Buildings Data (24 Buildings around [100.07877, 7.61802])
+      // 2. Real OSM Campus Frame & Bilinear Coordinate Mapper
+      //    Anchored directly to OSM campus boundary (way 1310655967) & roads:
+      //    NW: [100.0784225, 7.6190000] | NE: [100.0805700, 7.6188900]
+      //    SW: [100.0788688, 7.6171409] | SE: [100.0807600, 7.6176800]
       // =========================================================================
-      const buildings = [
+      const CAMPUS_FRAME = {
+        nw: [100.0784225, 7.6190000],
+        ne: [100.0805700, 7.6188900],
+        sw: [100.0788688, 7.6171409],
+        se: [100.0807600, 7.6176800]
+      };
+
+      // Maps normalized campus coordinates (u: West->East [0..1], v: North->South [0..1])
+      // into real rotated WGS84 [lng, lat] matching the actual street grid on OSM
+      function campusPt(u, v) {
+        const topLng = CAMPUS_FRAME.nw[0] + u * (CAMPUS_FRAME.ne[0] - CAMPUS_FRAME.nw[0]);
+        const topLat = CAMPUS_FRAME.nw[1] + u * (CAMPUS_FRAME.ne[1] - CAMPUS_FRAME.nw[1]);
+        const botLng = CAMPUS_FRAME.sw[0] + u * (CAMPUS_FRAME.se[0] - CAMPUS_FRAME.sw[0]);
+        const botLat = CAMPUS_FRAME.sw[1] + u * (CAMPUS_FRAME.se[1] - CAMPUS_FRAME.sw[1]);
+        return [
+          Number((topLng + v * (botLng - topLng)).toFixed(7)),
+          Number((topLat + v * (botLat - topLat)).toFixed(7))
+        ];
+      }
+
+      function campusRect(u1, v1, u2, v2) {
+        return [
+          campusPt(u1, v1),
+          campusPt(u2, v1),
+          campusPt(u2, v2),
+          campusPt(u1, v2)
+        ];
+      }
+
+      function campusOctagon(cu, cv, ru, rv) {
+        const pts = [];
+        for (let i = 0; i < 8; i++) {
+          const ang = (Math.PI * 2 * i) / 8;
+          pts.push(campusPt(cu + Math.cos(ang) * ru, cv + Math.sin(ang) * rv));
+        }
+        return pts;
+      }
+
+      // =========================================================================
+      // 3. Campus Buildings Data (26 Buildings / Landmarks matching aerial photo)
+      // =========================================================================
+      const rawBuildings = [
+        // --- โซนตะวันตก (ซ้ายของถนนกลาง) ---
         {
           id: 1,
-          name: 'อาคารอำนวยการ',
+          name: 'ตึกอำนวยการ',
           nameEn: 'Administration Building',
           category: 'admin',
           color: '#1565C0',
-          height: 15,
-          floors: '4 ชั้น',
+          roofStyle: 'hip-red',
+          wallColor: '#f5efe4',
+          height: 13,
+          wallHeight: 9.5,
+          floors: '3 ชั้น',
           hours: '08:00 - 16:30 น.',
           desc: 'ศูนย์กลางการบริหารงานของวิทยาลัย งานทะเบียน งานการเงิน ประชาสัมพันธ์ และห้องประชุมผู้บริหาร',
-          coords: [[100.07820, 7.61850], [100.07860, 7.61850], [100.07860, 7.61830], [100.07820, 7.61830]]
+          uv: [0.055, 0.43, 0.165, 0.54]
         },
         {
           id: 2,
-          name: 'อาคารเรียน 1',
-          nameEn: 'Building 1',
-          category: 'classroom',
-          color: '#2E7D32',
-          height: 18,
-          floors: '5 ชั้น',
-          hours: '07:30 - 17:30 น.',
-          desc: 'อาคารเรียนหลักสำหรับหมวดวิชาสามัญสัมพันธ์ ภาษาไทย ภาษาอังกฤษ คณิตศาสตร์ และวิทยาศาสตร์',
-          coords: [[100.07870, 7.61860], [100.07920, 7.61860], [100.07920, 7.61845], [100.07870, 7.61845]]
+          name: 'โดมรวงผึ้ง',
+          nameEn: 'Honeycomb Dome (Assembly Hall)',
+          category: 'facility',
+          color: '#C62828',
+          roofStyle: 'dome-red',
+          wallColor: '#e9e2d6',
+          height: 14,
+          wallHeight: 7.5,
+          floors: 'โถงโดมสูง',
+          hours: '07:30 - 18:00 น.',
+          desc: 'หอประชุมและลานอเนกประสงค์โดมรวงผึ้ง สำหรับพิธีการสำคัญ กิจกรรมเข้าแถวหน้าเสาธง และงานแสดงนิทรรศการ',
+          uv: [0.172, 0.445, 0.35, 0.545]
         },
         {
           id: 3,
-          name: 'อาคารเรียน 2',
-          nameEn: 'Building 2',
-          category: 'classroom',
-          color: '#2E7D32',
-          height: 18,
-          floors: '5 ชั้น',
-          hours: '07:30 - 17:30 น.',
-          desc: 'อาคารเรียนรวมระดับ ปวช. และ ปวส. พร้อมห้องบรรยายและห้องพักครู',
-          coords: [[100.07870, 7.61840], [100.07920, 7.61840], [100.07920, 7.61825], [100.07870, 7.61825]]
+          name: 'แผนกวิชาไฟฟ้ากำลัง',
+          nameEn: 'Electrical Power Dept.',
+          category: 'workshop',
+          color: '#F57F17',
+          roofStyle: 'elec-group',
+          wallColor: '#eef2f6',
+          height: 11,
+          wallHeight: 8.2,
+          floors: '2 ชั้น',
+          hours: '08:00 - 16:30 น.',
+          desc: 'อาคารเรียนและโรงฝึกงานแผนกวิชาช่างไฟฟ้ากำลัง การติดตั้งไฟฟ้าในอาคาร มอเตอร์ไฟฟ้า และระบบควบคุมอัตโนมัติ',
+          uv: [0.055, 0.045, 0.34, 0.135]
         },
         {
           id: 4,
-          name: 'อาคารเรียน 3',
-          nameEn: 'Building 3',
+          name: 'แผนกวิชาอาหารและโภชนาการ',
+          nameEn: 'Food & Nutrition Dept.',
           category: 'classroom',
           color: '#2E7D32',
-          height: 15,
-          floors: '4 ชั้น',
-          hours: '07:30 - 17:30 น.',
-          desc: 'อาคารเรียนสายช่างเทคนิคพื้นฐาน เขียนแบบเทคนิค และห้องเรียนทฤษฎีช่างอุตสาหกรรม',
-          coords: [[100.07870, 7.61820], [100.07920, 7.61820], [100.07920, 7.61805], [100.07870, 7.61805]]
+          roofStyle: 'hip-red',
+          wallColor: '#f6efe4',
+          height: 10,
+          wallHeight: 7.2,
+          floors: '2 ชั้น',
+          hours: '08:00 - 16:30 น.',
+          desc: 'อาคารเรียนและห้องครัวฝึกปฏิบัติแผนกวิชาอาหารและโภชนาการ เบเกอรี่ และศิลปะการประกอบอาหาร',
+          uv: [0.055, 0.20, 0.17, 0.27]
         },
         {
           id: 5,
-          name: 'อาคารเรียน 4 (พาณิชยกรรม)',
-          nameEn: 'Building 4 - Commerce',
+          name: 'แผนกวิชาสัมพันธ์',
+          nameEn: 'Allied Studies Dept.',
           category: 'classroom',
-          color: '#6A1B9A',
-          height: 18,
-          floors: '5 ชั้น',
+          color: '#2E7D32',
+          roofStyle: 'hip-grey',
+          wallColor: '#edf1f5',
+          height: 10,
+          wallHeight: 7.2,
+          floors: '2 ชั้น',
           hours: '07:30 - 17:30 น.',
-          desc: 'อาคารประเภทวิชาบริหารธุรกิจและการพาณิชยกรรม แผนกวิชาการบัญชี การตลาด และการจัดการสำนักงาน',
-          coords: [[100.07930, 7.61860], [100.07975, 7.61860], [100.07975, 7.61845], [100.07930, 7.61845]]
+          desc: 'อาคารเรียนหมวดวิชาสามัญสัมพันธ์ ภาษาไทย ภาษาต่างประเทศ และสังคมศึกษา',
+          uv: [0.19, 0.195, 0.33, 0.265]
         },
         {
           id: 6,
-          name: 'โรงฝึกงานช่างยนต์',
-          nameEn: 'Auto Mechanic Workshop',
-          category: 'workshop',
-          color: '#E65100',
+          name: 'อวท. / ศูนย์บ่มเพาะ',
+          nameEn: 'FVT & Incubation Center',
+          category: 'admin',
+          color: '#1565C0',
+          roofStyle: 'flat-blue',
+          wallColor: '#eff6ff',
           height: 8,
-          floors: '1-2 ชั้น (โถงสูง)',
+          wallHeight: 6.5,
+          floors: '2 ชั้น',
           hours: '08:00 - 16:30 น.',
-          desc: 'อาคารฝึกปฏิบัติแผนกวิชาช่างยนต์ เครื่องยนต์ดีเซล-เบนซิน ระบบส่งกำลัง และยานยนต์สมัยใหม่',
-          coords: [[100.07770, 7.61810], [100.07810, 7.61810], [100.07810, 7.61790], [100.07770, 7.61790]]
+          desc: 'ที่ทำการองค์การนักวิชาชีพในอนาคตแห่งประเทศไทย (อวท.) และศูนย์บ่มเพาะผู้ประกอบการอาชีวศึกษา',
+          uv: [0.055, 0.28, 0.14, 0.34]
         },
         {
           id: 7,
-          name: 'โรงฝึกงานช่างกลโรงงาน',
-          nameEn: 'Machine Shop Workshop',
-          category: 'workshop',
-          color: '#E65100',
-          height: 8,
-          floors: '1-2 ชั้น (โถงสูง)',
+          name: 'ห้องพยาบาล / แผนกวิชาแฟชั่นและสิ่งทอ',
+          nameEn: 'Infirmary & Fashion Dept.',
+          category: 'classroom',
+          color: '#AD1457',
+          roofStyle: 'hip-red',
+          wallColor: '#fdf2f4',
+          height: 9,
+          wallHeight: 6.4,
+          floors: '2 ชั้น',
           hours: '08:00 - 16:30 น.',
-          desc: 'อาคารฝึกปฏิบัติแผนกวิชาช่างกลโรงงาน งานกลึง กัด ไส เจียระไน และเครื่องจักรกล CNC',
-          coords: [[100.07770, 7.61785], [100.07810, 7.61785], [100.07810, 7.61765], [100.07770, 7.61765]]
+          desc: 'ห้องพยาบาลประจำวิทยาลัย และอาคารปฏิบัติการแผนกวิชาแฟชั่นและสิ่งทอ การออกแบบตัดเย็บเสื้อผ้า',
+          uv: [0.055, 0.35, 0.16, 0.415]
         },
         {
           id: 8,
-          name: 'โรงฝึกงานช่างเชื่อมโลหะ',
-          nameEn: 'Welding Workshop',
-          category: 'workshop',
-          color: '#E65100',
-          height: 8,
-          floors: '1-2 ชั้น (โถงสูง)',
-          hours: '08:00 - 16:30 น.',
-          desc: 'อาคารฝึกปฏิบัติแผนกวิชาช่างเชื่อมโลหะ งานเชื่อมไฟฟ้า เชื่อมอาร์กอน (TIG/MIG) และโครงสร้างโลหะ',
-          coords: [[100.07770, 7.61760], [100.07810, 7.61760], [100.07810, 7.61740], [100.07770, 7.61740]]
+          name: 'แผนกวิชาสามัญ',
+          nameEn: 'General Studies Dept.',
+          category: 'classroom',
+          color: '#2E7D32',
+          roofStyle: 'hip-grey',
+          wallColor: '#edf1f5',
+          height: 11,
+          wallHeight: 8.2,
+          floors: '3 ชั้น',
+          hours: '07:30 - 17:30 น.',
+          desc: 'อาคารเรียนแผนกวิชาสามัญ วิชาคณิตศาสตร์ วิทยาศาสตร์ และวิชาพื้นฐานทั่วไป',
+          uv: [0.19, 0.34, 0.33, 0.41]
         },
         {
           id: 9,
-          name: 'โรงฝึกงานช่างไฟฟ้ากำลัง',
-          nameEn: 'Electrical Workshop',
-          category: 'workshop',
-          color: '#F57F17',
-          height: 10,
-          floors: '2 ชั้น',
-          hours: '08:00 - 16:30 น.',
-          desc: 'อาคารปฏิบัติการแผนกวิชาช่างไฟฟ้ากำลัง การติดตั้งไฟฟ้าภายในอาคาร มอเตอร์ไฟฟ้า และระบบควบคุมอัตโนมัติ',
-          coords: [[100.07820, 7.61790], [100.07860, 7.61790], [100.07860, 7.61770], [100.07820, 7.61770]]
+          name: 'สนามฟุตบอล',
+          nameEn: 'Football Field',
+          category: 'facility',
+          color: '#33691E',
+          roofStyle: 'field',
+          wallColor: '#2e7d32',
+          height: 0.4,
+          wallHeight: 0.35,
+          floors: 'ลานกีฬากลางแจ้ง',
+          hours: '06:00 - 19:00 น.',
+          desc: 'สนามฟุตบอลหญ้าเขียวขนาดมาตรฐาน สำหรับวิชาพลศึกษา กิจกรรมกีฬาสี และการออกกำลังกาย',
+          uv: [0.045, 0.58, 0.34, 0.875]
         },
         {
           id: 10,
-          name: 'โรงฝึกงานช่างอิเล็กทรอนิกส์',
-          nameEn: 'Electronics Workshop',
-          category: 'workshop',
-          color: '#F57F17',
-          height: 10,
-          floors: '2 ชั้น',
-          hours: '08:00 - 16:30 น.',
-          desc: 'อาคารปฏิบัติการแผนกวิชาช่างอิเล็กทรอนิกส์ วงจรดิจิทัล ไมโครคอนโทรลเลอร์ และระบบสื่อสาร',
-          coords: [[100.07820, 7.61765], [100.07860, 7.61765], [100.07860, 7.61745], [100.07820, 7.61745]]
+          name: 'โรงจอดรถ',
+          nameEn: 'Parking Shed',
+          category: 'facility',
+          color: '#607D8B',
+          roofStyle: 'shed-grey',
+          wallColor: '#cbd5e1',
+          height: 3.5,
+          wallHeight: 2.8,
+          floors: '1 ชั้น (หลังคาคลุม)',
+          hours: '06:00 - 19:00 น.',
+          desc: 'โรงจอดรถจักรยานยนต์และรถยนต์สำหรับนักศึกษาและบุคลากร ฝั่งถนนราเมศวร์',
+          uv: [0.045, 0.895, 0.34, 0.95]
         },
+
+        // --- โซนตะวันออกตอนบน (โรงฝึกงานและอาคารเทคโนโลยี) ---
         {
           id: 11,
-          name: 'อาคารช่างก่อสร้าง',
-          nameEn: 'Construction Dept.',
-          category: 'workshop',
-          color: '#E65100',
-          height: 10,
-          floors: '2 ชั้น',
-          hours: '08:00 - 16:30 น.',
-          desc: 'อาคารปฏิบัติการแผนกวิชาช่างก่อสร้าง งานสำรวจ งานคอนกรีต งานไม้ และการเขียนแบบสถาปัตยกรรม',
-          coords: [[100.07820, 7.61740], [100.07860, 7.61740], [100.07860, 7.61720], [100.07820, 7.61720]]
+          name: 'ห้องน้ำ (โซนเหนือ)',
+          nameEn: 'North Restroom',
+          category: 'facility',
+          color: '#757575',
+          roofStyle: 'hip-red',
+          wallColor: '#f1f5f9',
+          height: 4.5,
+          wallHeight: 3.0,
+          floors: '1 ชั้น',
+          hours: '06:00 - 19:00 น.',
+          desc: 'อาคารห้องน้ำโซนเหนือ บริเวณใกล้โรงฝึกงานช่างก่อสร้างและถนนกลาง',
+          uv: [0.405, 0.05, 0.48, 0.11]
         },
         {
           id: 12,
-          name: 'อาคารคอมพิวเตอร์ธุรกิจ',
-          nameEn: 'Business Computer Bldg.',
-          category: 'it',
-          color: '#00838F',
-          height: 15,
-          floors: '4 ชั้น',
-          hours: '08:00 - 17:00 น.',
-          desc: 'ห้องปฏิบัติการคอมพิวเตอร์ธุรกิจ พัฒนาซอฟต์แวร์ กราฟิกดีไซน์ และพาณิชย์อิเล็กทรอนิกส์',
-          coords: [[100.07930, 7.61840], [100.07975, 7.61840], [100.07975, 7.61825], [100.07930, 7.61825]]
+          name: 'แผนกวิชาช่างก่อสร้าง โยธา และสถาปัตยกรรม',
+          nameEn: 'Construction, Civil & Architecture Dept.',
+          category: 'workshop',
+          color: '#BF360C',
+          roofStyle: 'construction-complex',
+          wallColor: '#eef2f6',
+          height: 10.5,
+          wallHeight: 7.5,
+          floors: '1-2 ชั้น (โถงโรงฝึกงาน)',
+          hours: '08:00 - 16:30 น.',
+          desc: 'กลุ่มอาคารและโรงฝึกงานแผนกวิชาช่างก่อสร้าง โยธา และสถาปัตยกรรม งานสำรวจ งานคอนกรีต งานไม้ และเขียนแบบ',
+          uv: [0.415, 0.055, 0.805, 0.24]
         },
         {
           id: 13,
-          name: 'อาคารเทคโนโลยีสารสนเทศ',
-          nameEn: 'IT Building',
-          category: 'it',
-          color: '#00838F',
-          height: 15,
-          floors: '4 ชั้น',
-          hours: '08:00 - 17:00 น.',
-          desc: 'ศูนย์ปฏิบัติการแผนกวิชาเทคโนโลยีสารสนเทศและเทคโนโลยีคอมพิวเตอร์ เครือข่าย และสื่อดิจิทัล',
-          coords: [[100.07930, 7.61820], [100.07975, 7.61820], [100.07975, 7.61805], [100.07930, 7.61805]]
+          name: 'แผนกวิชาช่างกลโรงงาน',
+          nameEn: 'Machine Shop Workshop',
+          category: 'workshop',
+          color: '#E65100',
+          roofStyle: 'metal-bays',
+          wallColor: '#e8eef5',
+          height: 12,
+          wallHeight: 8.5,
+          floors: 'โถงโรงฝึกงานสูง',
+          hours: '08:00 - 16:30 น.',
+          desc: 'โรงฝึกงานแผนกวิชาช่างกลโรงงาน งานกลึง กัด ไส เจียระไน และเครื่องจักรกล CNC',
+          uv: [0.405, 0.27, 0.54, 0.435]
         },
         {
           id: 14,
-          name: 'หอประชุม',
-          nameEn: 'Auditorium',
-          category: 'facility',
-          color: '#AD1457',
+          name: 'แผนกวิชาช่างเชื่อมโลหะ',
+          nameEn: 'Welding Workshop',
+          category: 'workshop',
+          color: '#E65100',
+          roofStyle: 'metal-bays',
+          wallColor: '#e8eef5',
           height: 12,
-          floors: '2 ชั้น (โถงประชุม)',
-          hours: '08:00 - 17:00 น.',
-          desc: 'หอประชุมขนาดใหญ่สำหรับพิธีการสำคัญ ปฐมนิเทศ การประชุมวิชาการ และกิจกรรมนักศึกษา',
-          coords: [[100.07870, 7.61900], [100.07930, 7.61900], [100.07930, 7.61880], [100.07870, 7.61880]]
+          wallHeight: 8.5,
+          floors: 'โถงโรงฝึกงานสูง',
+          hours: '08:00 - 16:30 น.',
+          desc: 'โรงฝึกงานแผนกวิชาช่างเชื่อมโลหะ งานเชื่อมไฟฟ้า TIG/MIG และงานโครงสร้างโลหะ',
+          uv: [0.54, 0.27, 0.675, 0.435]
         },
         {
           id: 15,
-          name: 'โรงอาหาร',
-          nameEn: 'Canteen',
-          category: 'facility',
-          color: '#FF6F00',
-          height: 6,
-          floors: '1 ชั้น',
-          hours: '06:30 - 15:30 น.',
-          desc: 'ศูนย์อาหารและเครื่องดื่มสำหรับนักศึกษาและบุคลากร ถูกสุขลักษณะ ราคาย่อมเยา',
-          coords: [[100.07940, 7.61900], [100.07980, 7.61900], [100.07980, 7.61885], [100.07940, 7.61885]]
+          name: 'แผนกวิชาช่างยนต์',
+          nameEn: 'Auto Mechanic Workshop',
+          category: 'workshop',
+          color: '#E65100',
+          roofStyle: 'metal-bays',
+          wallColor: '#e8eef5',
+          height: 12,
+          wallHeight: 8.5,
+          floors: 'โถงโรงฝึกงานสูง',
+          hours: '08:00 - 16:30 น.',
+          desc: 'โรงฝึกงานแผนกวิชาช่างยนต์ เครื่องยนต์ดีเซล-เบนซิน ระบบส่งกำลัง และเทคโนโลยียานยนต์',
+          uv: [0.675, 0.27, 0.808, 0.435]
         },
         {
           id: 16,
-          name: 'สนามกีฬา',
-          nameEn: 'Sports Field',
-          category: 'facility',
-          color: '#33691E',
-          height: 1,
-          floors: 'ลานกีฬากลางแจ้ง',
-          hours: '06:00 - 19:00 น.',
-          desc: 'สนามฟุตบอลและลานออกกำลังกายกลางแจ้ง ใช้สำหรับวิชาพลศึกษาและกิจกรรมกีฬาสีประจำปี',
-          coords: [[100.07870, 7.61780], [100.07920, 7.61780], [100.07920, 7.61750], [100.07870, 7.61750]]
+          name: 'แผนกวิชาเทคโนโลยีคอมพิวเตอร์ / อิเล็กทรอนิกส์ / เมคคาทรอนิกส์',
+          nameEn: 'Computer Tech, Electronics & Mechatronics Bldg.',
+          category: 'it',
+          color: '#00838F',
+          roofStyle: 'modern-tall',
+          wallColor: '#f1f5f9',
+          height: 18,
+          wallHeight: 15.5,
+          floors: '4 ชั้น',
+          hours: '08:00 - 17:00 น.',
+          desc: 'อาคารปฏิบัติการรวม 3 แผนก: แผนกวิชาเทคโนโลยีคอมพิวเตอร์, แผนกวิชาช่างอิเล็กทรอนิกส์ และแผนกวิชาเมคคาทรอนิกส์และหุ่นยนต์',
+          uv: [0.835, 0.055, 0.945, 0.435]
         },
+
+        // --- โซนตะวันออกตอนกลาง ---
         {
           id: 17,
-          name: 'ห้องสมุด',
-          nameEn: 'Library',
-          category: 'facility',
-          color: '#4527A0',
-          height: 12,
-          floors: '3 ชั้น',
-          hours: '08:00 - 16:30 น.',
-          desc: 'แหล่งค้นคว้าตำราวิชาชีพ วารสาร หนังสืออ่านเสริม และพื้นที่นั่งอ่านเงียบสงบ',
-          coords: [[100.07820, 7.61870], [100.07860, 7.61870], [100.07860, 7.61855], [100.07820, 7.61855]]
+          name: 'แผนกเทคโนโลยีธุรกิจดิจิทัล / เทคโนโลยีสารสนเทศ',
+          nameEn: 'Digital Business & Information Technology Dept.',
+          category: 'it',
+          color: '#00838F',
+          roofStyle: 'hip-red',
+          wallColor: '#f5efe4',
+          height: 14,
+          wallHeight: 10.5,
+          floors: '3-4 ชั้น',
+          hours: '08:00 - 17:00 น.',
+          desc: 'อาคารปฏิบัติการแผนกเทคโนโลยีธุรกิจดิจิทัล และแผนกเทคโนโลยีสารสนเทศ พัฒนาซอฟต์แวร์ เครือข่าย และสื่อดิจิทัล',
+          uv: [0.46, 0.47, 0.628, 0.56]
         },
         {
           id: 18,
-          name: 'อาคารอาหารและโภชนาการ',
-          nameEn: 'Food & Nutrition Bldg.',
+          name: 'แผนกวิชาการบัญชี / แผนกวิชาเลขานุการ',
+          nameEn: 'Accounting & Secretarial Dept.',
           category: 'classroom',
           color: '#2E7D32',
-          height: 12,
-          floors: '3 ชั้น',
-          hours: '08:00 - 16:30 น.',
-          desc: 'อาคารเรียนและห้องครัวฝึกปฏิบัติแผนกวิชาอาหารและโภชนาการ เบเกอรี่ และศิลปะการประกอบอาหาร',
-          coords: [[100.07930, 7.61800], [100.07975, 7.61800], [100.07975, 7.61785], [100.07930, 7.61785]]
+          roofStyle: 'hip-red',
+          wallColor: '#f5efe4',
+          height: 14,
+          wallHeight: 10.5,
+          floors: '3-4 ชั้น',
+          hours: '07:30 - 17:30 น.',
+          desc: 'อาคารเรียนแผนกวิชาการบัญชีและแผนกวิชาเลขานุการ ฝั่งตะวันออกของลานสวนกลาง',
+          uv: [0.648, 0.47, 0.715, 0.685]
         },
         {
           id: 19,
-          name: 'อาคารแฟชั่นและสิ่งทอ',
-          nameEn: 'Fashion & Textile Bldg.',
-          category: 'classroom',
-          color: '#6A1B9A',
-          height: 12,
-          floors: '3 ชั้น',
-          hours: '08:00 - 16:30 น.',
-          desc: 'อาคารปฏิบัติการแผนกวิชาแฟชั่นและสิ่งทอ การออกแบบเครื่องแต่งกาย ตัดเย็บ และงานผ้าพื้นถิ่น',
-          coords: [[100.07930, 7.61780], [100.07975, 7.61780], [100.07975, 7.61765], [100.07930, 7.61765]]
+          name: 'อาคารอเนกประสงค์ 4 ชั้น (โรงอาหาร / ห้องสมุด / หอประชุมปัญญานันทะ)',
+          nameEn: 'Multi-purpose Bldg (Canteen / Basic Tech / Library / Hall)',
+          category: 'facility',
+          color: '#4527A0',
+          roofStyle: 'modern-tall',
+          wallColor: '#eef2f6',
+          height: 18,
+          wallHeight: 15.5,
+          floors: '4 ชั้น',
+          hours: '06:30 - 17:30 น.',
+          desc: 'ชั้น 1: โรงอาหาร | ชั้น 2: แผนกช่างเทคนิคพื้นฐาน | ชั้น 3: ห้องสมุด | ชั้น 4: ห้องประชุมปัญญานันทะ',
+          uv: [0.735, 0.475, 0.94, 0.635]
         },
         {
           id: 20,
-          name: 'อาคารเมคคาทรอนิกส์',
-          nameEn: 'Mechatronics Bldg.',
-          category: 'workshop',
-          color: '#F57F17',
-          height: 12,
-          floors: '3 ชั้น',
-          hours: '08:00 - 16:30 น.',
-          desc: 'ศูนย์ฝึกปฏิบัติแผนกวิชาช่างเมคคาทรอนิกส์และหุ่นยนต์ ระบบนิวแมติกส์ PLC และแขนกลอุตสาหกรรม',
-          coords: [[100.07770, 7.61835], [100.07810, 7.61835], [100.07810, 7.61815], [100.07770, 7.61815]]
+          name: 'ลานพระพุทธรูป',
+          nameEn: 'Buddha Statue Plaza',
+          category: 'facility',
+          color: '#FF8F00',
+          roofStyle: 'shrine-gold',
+          wallColor: '#f8fafc',
+          height: 5,
+          wallHeight: 2.2,
+          floors: 'ลานสวนกลาง (ฝั่งซ้าย)',
+          hours: 'ตลอดเวลา',
+          desc: 'ลานประดิษฐานพระพุทธรูปประจำวิทยาลัยเทคนิคพัทลุง ภายในสวนหย่อมกลางวิทยาลัย',
+          uv: [0.435, 0.605, 0.49, 0.675]
         },
         {
           id: 21,
-          name: 'ป้อมยาม / ประตูหน้า',
-          nameEn: 'Main Gate',
+          name: 'ลานพระวิษณุกรรม',
+          nameEn: 'Vishvakarman Shrine',
           category: 'facility',
-          color: '#757575',
-          height: 4,
-          floors: '1 ชั้น',
-          hours: 'ตลอด 24 ชั่วโมง',
-          desc: 'ทางเข้า-ออกหลักฝั่งถนนราเมศวร์ จุดตรวจรักษาความปลอดภัยและติดต่อสอบถามสำหรับผู้มาเยือน',
-          coords: [[100.07870, 7.61920], [100.07885, 7.61920], [100.07885, 7.61915], [100.07870, 7.61915]]
+          color: '#FF8F00',
+          roofStyle: 'shrine-gold',
+          wallColor: '#f8fafc',
+          height: 5.5,
+          wallHeight: 2.4,
+          floors: 'ลานสวนกลาง (ฝั่งขวา)',
+          hours: 'ตลอดเวลา',
+          desc: 'ลานประดิษฐานองค์พระวิษณุกรรม เทพแห่งการช่างและวิศวกรรม ข้างบ่อน้ำพุกลางวิทยาลัย',
+          uv: [0.56, 0.605, 0.615, 0.675]
         },
         {
           id: 22,
-          name: 'อาคารโลจิสติกส์',
-          nameEn: 'Logistics Bldg.',
-          category: 'classroom',
-          color: '#6A1B9A',
-          height: 12,
-          floors: '3 ชั้น',
-          hours: '08:00 - 16:30 น.',
-          desc: 'อาคารเรียนแผนกวิชาการจัดการโลจิสติกส์และซัพพลายเชน การบริหารคลังสินค้าและขนส่งสมัยใหม่',
-          coords: [[100.07930, 7.61760], [100.07975, 7.61760], [100.07975, 7.61745], [100.07930, 7.61745]]
+          name: 'ห้องน้ำ (โซนกลาง-ขวา)',
+          nameEn: 'East-Center Restroom',
+          category: 'facility',
+          color: '#757575',
+          roofStyle: 'hip-grey',
+          wallColor: '#e2e8f0',
+          height: 4.5,
+          wallHeight: 3.0,
+          floors: '1 ชั้น',
+          hours: '06:00 - 19:00 น.',
+          desc: 'อาคารห้องน้ำบริเวณสวนฝั่งตะวันออก ด้านใต้อาคารโรงอาหารและห้องสมุด',
+          uv: [0.74, 0.665, 0.835, 0.725]
         },
+
+        // --- โซนตะวันออกตอนใต้ (ด้านหน้าถนนราเมศวร์) ---
         {
           id: 23,
-          name: 'อาคารการโรงแรม',
-          nameEn: 'Hospitality Bldg.',
+          name: 'แผนกวิชาการตลาด / โลจิสติกส์และซัพพลายเชน',
+          nameEn: 'Marketing & Logistics Supply Chain Dept.',
           category: 'classroom',
           color: '#6A1B9A',
-          height: 12,
+          roofStyle: 'hip-red',
+          wallColor: '#f5efe4',
+          height: 13,
+          wallHeight: 9.5,
           floors: '3 ชั้น',
           hours: '08:00 - 16:30 น.',
-          desc: 'อาคารเรียนและห้องปฏิบัติการจำลองแผนกวิชาการโรงแรมและการท่องเที่ยว งานส่วนหน้าและงานบริการ',
-          coords: [[100.07930, 7.61740], [100.07975, 7.61740], [100.07975, 7.61725], [100.07930, 7.61725]]
+          desc: 'อาคารเรียนแผนกวิชาการตลาด และแผนกวิชาการจัดการโลจิสติกส์และซัพพลายเชน',
+          uv: [0.505, 0.73, 0.71, 0.81]
         },
         {
           id: 24,
-          name: 'ศูนย์วิทยบริการ',
-          nameEn: 'Learning Resource Center',
+          name: 'โรงแรมโนราห์วิลล์ (Norah Ville Hotel) / การโรงแรม',
+          nameEn: 'Norah Ville Hotel & Hospitality Dept.',
+          category: 'classroom',
+          color: '#6A1B9A',
+          roofStyle: 'hip-red',
+          wallColor: '#f6efe4',
+          height: 13,
+          wallHeight: 9.5,
+          floors: '3 ชั้น',
+          hours: 'ตลอด 24 ชั่วโมง (โรงแรม)',
+          desc: 'โรงแรมโนราห์วิลล์ (Norah Ville Hotel) ศูนย์ฝึกปฏิบัติงานจริงของแผนกวิชาการโรงแรมและการท่องเที่ยว',
+          uv: [0.515, 0.83, 0.72, 0.92]
+        },
+        {
+          id: 25,
+          name: 'สหกรณ์วิทยาลัย',
+          nameEn: 'College Cooperative Store',
           category: 'facility',
-          color: '#4527A0',
-          height: 18,
-          floors: '5 ชั้น',
-          hours: '08:00 - 17:00 น.',
-          desc: 'ศูนย์วิทยบริการและสื่อดิจิทัล ห้องปฏิบัติการค้นคว้าด้วยตนเอง และห้องอบรมสัมมนา',
-          // Positioned cleanly north of Building 1 to prevent 3D polygon overlap
-          coords: [[100.07870, 7.61877], [100.07920, 7.61877], [100.07920, 7.61864], [100.07870, 7.61864]]
+          color: '#D84315',
+          roofStyle: 'hip-red',
+          wallColor: '#f5efe4',
+          height: 7.5,
+          wallHeight: 4.8,
+          floors: '1-2 ชั้น',
+          hours: '07:30 - 16:30 น.',
+          desc: 'ร้านค้าสหกรณ์วิทยาลัยเทคนิคพัทลุง จำหน่ายเครื่องเขียน อุปกรณ์การเรียน และเครื่องแบบนักศึกษา',
+          uv: [0.44, 0.83, 0.512, 0.92]
+        },
+        {
+          id: 26,
+          name: 'ป้อมยาม (ประตูทางเข้าหลัก)',
+          nameEn: 'Main Gate & Guard Post',
+          category: 'admin',
+          color: '#1565C0',
+          roofStyle: 'hip-red',
+          wallColor: '#f1f5f9',
+          height: 4.5,
+          wallHeight: 3.0,
+          floors: '1 ชั้น',
+          hours: 'ตลอด 24 ชั่วโมง',
+          desc: 'ป้อมยามรักษาความปลอดภัย ประตูทางเข้า-ออกหลักของวิทยาลัยฝั่งถนนราเมศวร์',
+          uv: [0.402, 0.855, 0.434, 0.92]
         }
       ];
 
+      // Attach transformed real WGS84 polygon coords + centroids to each building
+      const buildings = rawBuildings.map((b) => {
+        const coords = campusRect(b.uv[0], b.uv[1], b.uv[2], b.uv[3]);
+        return { ...b, coords };
+      });
+
       // =========================================================================
-      // 3. Geometry & Formatting Helpers
+      // 4. Geometry, 3D Architectural Modeling & Formatting Helpers
       // =========================================================================
       function getPolygonCentroid(coords) {
         let sumLng = 0;
@@ -2054,17 +2245,14 @@
         return [sumLng / coords.length, sumLat / coords.length];
       }
 
-      // Compute centroids once for fast lookup
       buildings.forEach((b) => {
         b.centroid = getPolygonCentroid(b.coords);
       });
 
-      // Strictly format coordinates in Thai only (no English Lat/Lng/N/E labels)
       function formatThaiCoords(lat, lng) {
         return `ละติจูด ${lat.toFixed(5)}° น. | ลองจิจูด ${lng.toFixed(5)}° ตอ.`;
       }
 
-      // Calculate lighter tint for hover state
       function lightenHex(hex, amount = 0.22) {
         const clean = hex.replace('#', '');
         const num = parseInt(clean, 16);
@@ -2074,103 +2262,411 @@
         return `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`;
       }
 
-      // Build RFC 7946 closed GeoJSON FeatureCollection for 3D extrusion
+      function closeRing(coords) {
+        return [...coords, coords[0]];
+      }
+
+      // Main clickable 3D volume GeoJSON (serves as building facade walls & hover/select target)
       function buildBuildingsGeoJSON() {
         return {
           type: 'FeatureCollection',
           features: buildings.map((b) => ({
             type: 'Feature',
-            id: b.id, // Required for MapLibre feature-state
+            id: b.id,
             properties: {
               id: b.id,
               name: b.name,
               category: b.category,
-              color: b.color,
-              hoverColor: lightenHex(b.color, 0.25),
-              height: b.height
+              color: b.wallColor || '#f4efe6',
+              catColor: b.color,
+              hoverColor: lightenHex(b.color, 0.32),
+              height: b.wallHeight || b.height
             },
             geometry: {
               type: 'Polygon',
-              coordinates: [[...b.coords, b.coords[0]]]
+              coordinates: [closeRing(b.coords)]
             }
           }))
         };
       }
 
-      // Build campus boundary, internal roads, and sports track for visual grounding
+      // Detailed 3D Architectural Models (window bands, plinths, stepped pitched roofs,
+      // workshop metal bays, dome trusses, rooftop penthouses, shrines & football pitch)
+      function buildBuildingModelsGeoJSON() {
+        const features = [];
+
+        const pushPart = (id, b, h, color, uvRect, opacity = 0.96) => {
+          const [u1, v1, u2, v2] = uvRect;
+          if (u2 <= u1 || v2 <= v1 || h <= b) return;
+          features.push({
+            type: 'Feature',
+            properties: { id, b, h, color, opacity },
+            geometry: {
+              type: 'Polygon',
+              coordinates: [closeRing(campusRect(u1, v1, u2, v2))]
+            }
+          });
+        };
+
+        const addWindowBands = (id, u1, v1, u2, v2, wallH, floorCount) => {
+          const pad = 0.0018;
+          for (let f = 0; f < floorCount; f++) {
+            const bandBase = 1.4 + f * 3.0;
+            const bandTop = bandBase + 1.35;
+            if (bandTop < wallH - 0.3) {
+              pushPart(
+                id,
+                bandBase,
+                bandTop,
+                '#334155',
+                [u1 - pad, v1 - pad, u2 + pad, v2 + pad],
+                0.95
+              );
+            }
+          }
+        };
+
+        const addSteppedRoof = (id, u1, v1, u2, v2, wallH, totalH, shades) => {
+          const w = u2 - u1;
+          const d = v2 - v1;
+          const tiers = shades.length;
+          const roofH = Math.max(1.2, totalH - wallH);
+          const stepH = roofH / tiers;
+
+          for (let i = 0; i < tiers; i++) {
+            const shrinkRatio = (i / tiers) * 0.34;
+            const su = w * shrinkRatio;
+            const sv = d * shrinkRatio;
+            const eaveExpand = i === 0 ? -0.0025 : 0; // slight overhang on bottom eave
+            pushPart(
+              id,
+              wallH + i * stepH,
+              wallH + (i + 1) * stepH,
+              shades[i],
+              [u1 + su + eaveExpand, v1 + sv + eaveExpand, u2 - su - eaveExpand, v2 - sv - eaveExpand]
+            );
+          }
+        };
+
+        buildings.forEach((bld) => {
+          const [u1, v1, u2, v2] = bld.uv;
+          const w = u2 - u1;
+          const d = v2 - v1;
+          const wh = bld.wallHeight;
+          const th = bld.height;
+
+          // Subtle architectural concrete plinth for normal buildings
+          if (bld.roofStyle !== 'field' && bld.roofStyle !== 'shed-grey') {
+            pushPart(bld.id, 0, 0.75, '#64748b', [u1 - 0.0012, v1 - 0.0012, u2 + 0.0012, v2 + 0.0012]);
+          }
+
+          if (bld.roofStyle === 'hip-red') {
+            const floors = wh >= 10 ? 3 : wh >= 6.5 ? 2 : 1;
+            if (floors >= 2) addWindowBands(bld.id, u1, v1, u2, v2, wh, floors);
+            addSteppedRoof(bld.id, u1, v1, u2, v2, wh, th, ['#b71c1c', '#d32f2f', '#e53935']);
+            // Ridge cap
+            pushPart(bld.id, th - 0.25, th + 0.35, '#991b1b', [u1 + w * 0.3, v1 + d * 0.4, u2 - w * 0.3, v2 - d * 0.4]);
+          } else if (bld.roofStyle === 'hip-grey') {
+            const floors = wh >= 8 ? 3 : 2;
+            addWindowBands(bld.id, u1, v1, u2, v2, wh, floors);
+            addSteppedRoof(bld.id, u1, v1, u2, v2, wh, th, ['#334155', '#475569', '#64748b']);
+          } else if (bld.roofStyle === 'dome-red') {
+            // Honeycomb Dome: corner steel columns + stepped vaulted terracotta dome
+            const cw = w * 0.08;
+            const cd = d * 0.14;
+            pushPart(bld.id, 0, wh, '#b91c1c', [u1, v1, u1 + cw, v1 + cd]);
+            pushPart(bld.id, 0, wh, '#b91c1c', [u2 - cw, v1, u2, v1 + cd]);
+            pushPart(bld.id, 0, wh, '#b91c1c', [u1, v2 - cd, u1 + cw, v2]);
+            pushPart(bld.id, 0, wh, '#b91c1c', [u2 - cw, v2 - cd, u2, v2]);
+            addSteppedRoof(bld.id, u1, v1, u2, v2, wh, th, ['#c62828', '#e64a19', '#ff5722', '#ff8a65']);
+          } else if (bld.roofStyle === 'elec-group') {
+            // Electrical Power Dept: main grey-blue building + right red-roof pavilion
+            addWindowBands(bld.id, u1, v1, u1 + w * 0.72, v2, wh, 2);
+            addSteppedRoof(bld.id, u1, v1, u1 + w * 0.72, v2, wh, th, ['#37474f', '#546e7a', '#78909c']);
+            // Red-roof east wing of Electrical Power
+            pushPart(bld.id, 0.75, wh, '#f5efe4', [u1 + w * 0.76, v1, u2, v2]);
+            addSteppedRoof(bld.id, u1 + w * 0.76, v1, u2, v2, wh, th + 0.5, ['#c62828', '#e53935', '#ef5350']);
+          } else if (bld.roofStyle === 'metal-bays') {
+            // Industrial workshop corrugated metal roof bays
+            const bayCount = 3;
+            const bayW = w / bayCount;
+            for (let i = 0; i < bayCount; i++) {
+              const bx1 = u1 + i * bayW + 0.002;
+              const bx2 = u1 + (i + 1) * bayW - 0.002;
+              pushPart(bld.id, wh, wh + 1.4, '#94a3b8', [bx1, v1 - 0.002, bx2, v2 + 0.002]);
+              pushPart(bld.id, wh + 1.4, wh + 2.6, '#cbd5e1', [bx1 + bayW * 0.16, v1 + d * 0.08, bx2 - bayW * 0.16, v2 - d * 0.08]);
+              pushPart(bld.id, wh + 2.6, th, '#e2e8f0', [bx1 + bayW * 0.34, v1 + d * 0.16, bx2 - bayW * 0.34, v2 - d * 0.16]);
+            }
+          } else if (bld.roofStyle === 'construction-complex') {
+            // Left flat-roof civil lab + 4 silver pitched bays on the right
+            addWindowBands(bld.id, u1, v1 + d * 0.32, u1 + w * 0.28, v2, wh, 2);
+            pushPart(bld.id, wh, wh + 1.1, '#94a3b8', [u1, v1 + d * 0.32, u1 + w * 0.28, v2]);
+            const bayCount = 4;
+            const startU = u1 + w * 0.31;
+            const bayW = (u2 - startU) / bayCount;
+            for (let i = 0; i < bayCount; i++) {
+              const bx1 = startU + i * bayW + 0.002;
+              const bx2 = startU + (i + 1) * bayW - 0.002;
+              pushPart(bld.id, wh, wh + 1.5, '#cbd5e1', [bx1, v1, bx2, v2]);
+              pushPart(bld.id, wh + 1.5, th, '#e2e8f0', [bx1 + bayW * 0.22, v1 + d * 0.1, bx2 - bayW * 0.22, v2 - d * 0.1]);
+            }
+          } else if (bld.roofStyle === 'modern-tall') {
+            // 4-story modern academic building with floor window bands & rooftop penthouse
+            addWindowBands(bld.id, u1, v1, u2, v2, wh, 4);
+            // Parapet rim
+            pushPart(bld.id, wh, wh + 1.0, '#cbd5e1', [u1 - 0.001, v1 - 0.001, u2 + 0.001, v2 + 0.001]);
+            // Recessed rooftop deck & penthouse elevator core
+            pushPart(bld.id, wh + 1.0, wh + 1.25, '#94a3b8', [u1 + w * 0.08, v1 + d * 0.08, u2 - w * 0.08, v2 - d * 0.08]);
+            pushPart(bld.id, wh + 1.25, th + 0.8, '#64748b', [u1 + w * 0.28, v1 + d * 0.28, u2 - w * 0.28, v2 - d * 0.28]);
+          } else if (bld.roofStyle === 'flat-blue') {
+            addWindowBands(bld.id, u1, v1, u2, v2, wh, 2);
+            pushPart(bld.id, wh, th, '#1e88e5', [u1 - 0.002, v1 - 0.002, u2 + 0.002, v2 + 0.002]);
+            pushPart(bld.id, th, th + 0.6, '#64b5f6', [u1 + w * 0.2, v1 + d * 0.2, u2 - w * 0.2, v2 - d * 0.2]);
+          } else if (bld.roofStyle === 'shed-grey') {
+            // Parking canopy roof
+            pushPart(bld.id, 0, 2.8, '#475569', [u1 + w * 0.04, v1 + d * 0.35, u1 + w * 0.07, v2 - d * 0.35]);
+            pushPart(bld.id, 0, 2.8, '#475569', [u2 - w * 0.07, v1 + d * 0.35, u2 - w * 0.04, v2 - d * 0.35]);
+            pushPart(bld.id, 2.8, th, '#94a3b8', [u1 - 0.002, v1 - 0.002, u2 + 0.002, v2 + 0.002]);
+          } else if (bld.roofStyle === 'shrine-gold') {
+            // White marble stepped base + golden statue pedestal & spire
+            pushPart(bld.id, 0.75, 1.5, '#f8fafc', [u1 + w * 0.12, v1 + d * 0.12, u2 - w * 0.12, v2 - d * 0.12]);
+            pushPart(bld.id, 1.5, 2.3, '#e2e8f0', [u1 + w * 0.24, v1 + d * 0.24, u2 - w * 0.24, v2 - d * 0.24]);
+            pushPart(bld.id, 2.3, th - 1.0, '#d97706', [u1 + w * 0.34, v1 + d * 0.34, u2 - w * 0.34, v2 - d * 0.34]);
+            pushPart(bld.id, th - 1.0, th, '#fbbf24', [u1 + w * 0.4, v1 + d * 0.4, u2 - w * 0.4, v2 - d * 0.4]);
+          } else if (bld.roofStyle === 'field') {
+            // Alternating mowed turf stripes on the football field
+            const stripes = 6;
+            const sw = w / stripes;
+            for (let i = 0; i < stripes; i++) {
+              pushPart(
+                bld.id,
+                0.05,
+                0.42,
+                i % 2 === 0 ? '#2e7d32' : '#388e3c',
+                [u1 + i * sw, v1, u1 + (i + 1) * sw, v2],
+                0.98
+              );
+            }
+          }
+        });
+
+        return { type: 'FeatureCollection', features };
+      }
+
+      // 3D Landscape Elements: Central Shrine Park, Fountain, and Tree-Lined Avenues
+      function buildCampusLandscape3DGeoJSON() {
+        const features = [];
+
+        // Central park lawn & walkway around Buddha & Vishvakarman shrines
+        features.push({
+          type: 'Feature',
+          properties: { b: 0, h: 0.25, color: '#66bb6a', opacity: 0.9 },
+          geometry: { type: 'Polygon', coordinates: [closeRing(campusRect(0.415, 0.585, 0.632, 0.705))] }
+        });
+        // Paved cross walkways inside central park
+        features.push({
+          type: 'Feature',
+          properties: { b: 0.25, h: 0.38, color: '#e2e8f0', opacity: 0.95 },
+          geometry: { type: 'Polygon', coordinates: [closeRing(campusRect(0.415, 0.635, 0.632, 0.655))] }
+        });
+        features.push({
+          type: 'Feature',
+          properties: { b: 0.25, h: 0.38, color: '#e2e8f0', opacity: 0.95 },
+          geometry: { type: 'Polygon', coordinates: [closeRing(campusRect(0.514, 0.585, 0.534, 0.705))] }
+        });
+        // Fountain basin in center of park
+        features.push({
+          type: 'Feature',
+          properties: { b: 0.35, h: 0.85, color: '#cbd5e1', opacity: 0.96 },
+          geometry: { type: 'Polygon', coordinates: [closeRing(campusOctagon(0.524, 0.645, 0.018, 0.024))] }
+        });
+        features.push({
+          type: 'Feature',
+          properties: { b: 0.85, h: 1.05, color: '#0ea5e9', opacity: 0.95 },
+          geometry: { type: 'Polygon', coordinates: [closeRing(campusOctagon(0.524, 0.645, 0.013, 0.018))] }
+        });
+
+        // 3D Trees lined along campus perimeter and main internal avenues
+        const treeCoords = [];
+        // North perimeter trees
+        for (let u = 0.05; u <= 0.94; u += 0.055) treeCoords.push([u, 0.022]);
+        // South perimeter trees (along Ramesuan Rd)
+        for (let u = 0.05; u <= 0.35; u += 0.05) treeCoords.push([u, 0.972]);
+        for (let u = 0.45; u <= 0.73; u += 0.055) treeCoords.push([u, 0.962]);
+        // West perimeter trees
+        for (let v = 0.08; v <= 0.92; v += 0.075) treeCoords.push([0.022, v]);
+        // Central North-South Avenue trees (both sides)
+        for (let v = 0.08; v <= 0.88; v += 0.08) {
+          treeCoords.push([0.356, v]);
+          treeCoords.push([0.388, v]);
+        }
+        // Central park trees
+        treeCoords.push([0.46, 0.60], [0.59, 0.60], [0.46, 0.69], [0.59, 0.69]);
+        // East green zone trees
+        treeCoords.push([0.87, 0.69], [0.91, 0.67], [0.89, 0.72]);
+
+        treeCoords.forEach(([tu, tv], idx) => {
+          // Trunk
+          features.push({
+            type: 'Feature',
+            properties: { b: 0, h: 1.8, color: '#6d4c41', opacity: 0.95 },
+            geometry: { type: 'Polygon', coordinates: [closeRing(campusOctagon(tu, tv, 0.0024, 0.0032))] }
+          });
+          // Leafy canopy
+          const canopyColor = idx % 2 === 0 ? '#2e7d32' : '#43a047';
+          features.push({
+            type: 'Feature',
+            properties: { b: 1.7, h: 4.5, color: canopyColor, opacity: 0.94 },
+            geometry: { type: 'Polygon', coordinates: [closeRing(campusOctagon(tu, tv, 0.0085, 0.011))] }
+          });
+        });
+
+        return { type: 'FeatureCollection', features };
+      }
+
+      // Build real OSM campus boundary (way 1310655967), Ramesuan Rd (way 959171862),
+      // internal roads aligned to the aerial photo, and football pitch white markings
       function buildCampusContextGeoJSON() {
+        const fb = buildings.find((b) => b.id === 9).uv; // Football field UV bounds
+        const [fu1, fv1, fu2, fv2] = fb;
+        const fMidU = (fu1 + fu2) / 2;
+        const fMidV = (fv1 + fv2) / 2;
+        const padU = 0.012;
+        const padV = 0.018;
+
+        // Football center circle points
+        const circlePts = [];
+        for (let i = 0; i <= 24; i++) {
+          const ang = (Math.PI * 2 * i) / 24;
+          circlePts.push(campusPt(fMidU + Math.cos(ang) * 0.032, fMidV + Math.sin(ang) * 0.042));
+        }
+
         return {
           type: 'FeatureCollection',
           features: [
-            // Campus outer perimeter
+            // Campus boundary polygon from OpenStreetMap (way 1310655967)
             {
               type: 'Feature',
               properties: { kind: 'ground' },
               geometry: {
                 type: 'Polygon',
                 coordinates: [[
-                  [100.07752, 7.61928],
-                  [100.07994, 7.61928],
-                  [100.07994, 7.61708],
-                  [100.07752, 7.61708],
-                  [100.07752, 7.61928]
+                  [100.0784225, 7.6190000],
+                  [100.0785102, 7.6190691],
+                  [100.0805407, 7.6189233],
+                  [100.0807033, 7.6186394],
+                  [100.0807601, 7.6182661],
+                  [100.0807343, 7.6181587],
+                  [100.0805382, 7.6179643],
+                  [100.0802208, 7.6178032],
+                  [100.0803137, 7.6175398],
+                  [100.0788688, 7.6171409],
+                  [100.0784225, 7.6190000]
                 ]]
               }
             },
-            // Internal campus roads / walkways between building columns
+            // ถนนราเมศวร์ (OSM way 959171862 - secondary road ทางใต้)
+            {
+              type: 'Feature',
+              properties: { kind: 'main-road', name: 'ถนนราเมศวร์' },
+              geometry: {
+                type: 'LineString',
+                coordinates: [
+                  [100.0784561, 7.6168512],
+                  [100.0788591, 7.6169847],
+                  [100.0796688, 7.6172530],
+                  [100.0808938, 7.6176588]
+                ]
+              }
+            },
+            // ถนนแกนหลักแนวเหนือ-ใต้ กลางวิทยาลัย (เชื่อมประตูหน้า-โซนเหนือ)
             {
               type: 'Feature',
               properties: { kind: 'road' },
               geometry: {
                 type: 'LineString',
-                coordinates: [[100.07765, 7.61908], [100.07982, 7.61908]]
+                coordinates: [campusPt(0.372, 0.01), campusPt(0.372, 0.99)]
               }
             },
+            // ถนนแนวตะวันออก-ตะวันตก โซนบน (ใต้ไฟฟ้ากำลัง / ระหว่างโรงฝึกงาน)
             {
               type: 'Feature',
               properties: { kind: 'road' },
               geometry: {
                 type: 'LineString',
-                coordinates: [[100.07865, 7.61920], [100.07865, 7.61715]]
+                coordinates: [campusPt(0.02, 0.165), campusPt(0.372, 0.165)]
               }
             },
+            // ถนนระหว่างโรงฝึกงานใหญ่กับโซนกลาง (ใต้ช่างกล/เชื่อม/ยนต์ - เหนือโดมรวงผึ้ง/ดิจิทัล)
             {
               type: 'Feature',
               properties: { kind: 'road' },
               geometry: {
                 type: 'LineString',
-                coordinates: [[100.07925, 7.61908], [100.07925, 7.61715]]
+                coordinates: [campusPt(0.02, 0.45), campusPt(0.372, 0.45), campusPt(0.96, 0.455)]
               }
             },
+            // ถนนระหว่างโดมรวงผึ้งกับสนามฟุตบอล
             {
               type: 'Feature',
               properties: { kind: 'road' },
               geometry: {
                 type: 'LineString',
-                coordinates: [[100.07815, 7.61908], [100.07815, 7.61715]]
+                coordinates: [campusPt(0.02, 0.562), campusPt(0.372, 0.562)]
               }
             },
+            // ถนนฝั่งใต้เชื่อมสนามฟุตบอล โรงจอดรถ และหน้าโรงแรมโนราห์วิลล์
             {
               type: 'Feature',
               properties: { kind: 'road' },
               geometry: {
                 type: 'LineString',
-                coordinates: [[100.07765, 7.61802], [100.07982, 7.61802]]
+                coordinates: [campusPt(0.02, 0.885), campusPt(0.372, 0.885), campusPt(0.372, 0.94), campusPt(0.73, 0.94)]
               }
             },
-            // Sports field inner track markings (#16)
+            // ถนนซอยระหว่างสวนกลางกับอาคารการตลาด/โลจิสติกส์
+            {
+              type: 'Feature',
+              properties: { kind: 'road' },
+              geometry: {
+                type: 'LineString',
+                coordinates: [campusPt(0.372, 0.715), campusPt(0.73, 0.715)]
+              }
+            },
+            // ถนนแนวเหนือ-ใต้ ขอบตะวันออก (ข้างตึกเทคโนโลยีคอมพิวเตอร์ & อาคาร 4 ชั้น)
+            {
+              type: 'Feature',
+              properties: { kind: 'road' },
+              geometry: {
+                type: 'LineString',
+                coordinates: [campusPt(0.82, 0.03), campusPt(0.82, 0.455)]
+              }
+            },
+            // เส้นขอบสนามฟุตบอล (#9)
             {
               type: 'Feature',
               properties: { kind: 'track' },
               geometry: {
                 type: 'LineString',
-                coordinates: [
-                  [100.07875, 7.61776],
-                  [100.07915, 7.61776],
-                  [100.07915, 7.61754],
-                  [100.07875, 7.61754],
-                  [100.07875, 7.61776]
-                ]
+                coordinates: closeRing(campusRect(fu1 + padU, fv1 + padV, fu2 - padU, fv2 - padV))
+              }
+            },
+            // เส้นแบ่งครึ่งสนามฟุตบอล (#9)
+            {
+              type: 'Feature',
+              properties: { kind: 'track' },
+              geometry: {
+                type: 'LineString',
+                coordinates: [campusPt(fu1 + padU, fMidV), campusPt(fu2 - padU, fMidV)]
+              }
+            },
+            // วงกลมกลางสนามฟุตบอล (#9)
+            {
+              type: 'Feature',
+              properties: { kind: 'track' },
+              geometry: {
+                type: 'LineString',
+                coordinates: circlePts
               }
             }
           ]
@@ -2198,6 +2694,7 @@
         selectedId: null,
         hoveredId: null,
         is3D: true,
+        isSatellite: false,
         markers: new Map(), // id -> { marker, element, building }
         activePopup: null,
         mapLoaded: false
@@ -2211,8 +2708,9 @@
         sources: {
           osm: {
             type: 'raster',
-            tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+            tiles: TILE_SOURCES.osm,
             tileSize: 256,
+            maxzoom: 19,
             attribution: '&copy; OpenStreetMap contributors'
           }
         },
@@ -2269,6 +2767,9 @@
         routeBanner: document.getElementById('routeBanner'),
         routeSummaryText: document.getElementById('routeSummaryText'),
         btnClearRoute: document.getElementById('btnClearRoute'),
+        btnToggleSatellite: document.getElementById('btnToggleSatellite'),
+        satelliteIcon: document.getElementById('satelliteIcon'),
+        satelliteLabel: document.getElementById('satelliteLabel'),
         btnZoomIn: document.getElementById('btnZoomIn'),
         btnZoomOut: document.getElementById('btnZoomOut'),
         btnToggle2D3D: document.getElementById('btnToggle2D3D'),
@@ -2277,6 +2778,7 @@
         compassIcon: document.getElementById('compassIcon'),
         btnFullscreen: document.getElementById('btnFullscreen'),
         fullscreenLabel: document.getElementById('fullscreenLabel'),
+        mapCredit: document.getElementById('mapCredit'),
         mapWrapper: document.getElementById('mapWrapper'),
         modalOverlay: document.getElementById('modalOverlay'),
         modalTitle: document.getElementById('modalTitle'),
@@ -2284,13 +2786,16 @@
         btnCloseModal: document.getElementById('btnCloseModal')
       };
 
+      // Sync compass orientation immediately to initial bearing
+      els.compassIcon.style.transform = `rotate(${-COLLEGE_CONFIG.defaultBearing}deg)`;
+
       // =========================================================================
       // 6. Map Layers & Markers Setup
       // =========================================================================
       map.on('load', () => {
         state.mapLoaded = true;
 
-        // Campus boundary & roads
+        // Campus boundary, Ramesuan road, internal roads & pitch markings
         map.addSource('campus-context', {
           type: 'geojson',
           data: buildCampusContextGeoJSON()
@@ -2314,9 +2819,42 @@
           filter: ['==', ['get', 'kind'], 'ground'],
           paint: {
             'line-color': '#1a237e',
-            'line-width': 2,
+            'line-width': 2.2,
             'line-dasharray': [4, 3],
-            'line-opacity': 0.55
+            'line-opacity': 0.65
+          }
+        });
+
+        // ถนนราเมศวร์ (Secondary road casing & fill along southern perimeter)
+        map.addLayer({
+          id: 'ramesuan-road-casing',
+          type: 'line',
+          source: 'campus-context',
+          filter: ['==', ['get', 'kind'], 'main-road'],
+          layout: {
+            'line-cap': 'round',
+            'line-join': 'round'
+          },
+          paint: {
+            'line-color': '#d97706',
+            'line-width': ['interpolate', ['linear'], ['zoom'], 14, 4, 18, 16],
+            'line-opacity': 0.85
+          }
+        });
+
+        map.addLayer({
+          id: 'ramesuan-road',
+          type: 'line',
+          source: 'campus-context',
+          filter: ['==', ['get', 'kind'], 'main-road'],
+          layout: {
+            'line-cap': 'round',
+            'line-join': 'round'
+          },
+          paint: {
+            'line-color': '#fef3c7',
+            'line-width': ['interpolate', ['linear'], ['zoom'], 14, 2.5, 18, 12],
+            'line-opacity': 0.92
           }
         });
 
@@ -2325,9 +2863,13 @@
           type: 'line',
           source: 'campus-context',
           filter: ['==', ['get', 'kind'], 'road'],
+          layout: {
+            'line-cap': 'round',
+            'line-join': 'round'
+          },
           paint: {
             'line-color': '#cbd5e1',
-            'line-width': ['interpolate', ['linear'], ['zoom'], 15, 2, 18, 8],
+            'line-width': ['interpolate', ['linear'], ['zoom'], 15, 2, 18, 7.5],
             'line-opacity': 0.85
           }
         });
@@ -2344,7 +2886,26 @@
           }
         });
 
-        // 3D Buildings GeoJSON source
+        // 3D Landscape (Central Shrine Park, Fountain, Tree-lined Avenues)
+        map.addSource('campus-landscape', {
+          type: 'geojson',
+          data: buildCampusLandscape3DGeoJSON()
+        });
+
+        map.addLayer({
+          id: 'campus-landscape-3d',
+          type: 'fill-extrusion',
+          source: 'campus-landscape',
+          paint: {
+            'fill-extrusion-color': ['get', 'color'],
+            'fill-extrusion-base': ['get', 'b'],
+            'fill-extrusion-height': ['get', 'h'],
+            'fill-extrusion-opacity': ['get', 'opacity'],
+            'fill-extrusion-vertical-gradient': true
+          }
+        });
+
+        // 3D Buildings GeoJSON source (clickable facade base volume)
         map.addSource('buildings', {
           type: 'geojson',
           data: buildBuildingsGeoJSON()
@@ -2362,7 +2923,7 @@
           }
         });
 
-        // Main 3D Fill-Extrusion Layer
+        // Main 3D Facade Layer (supports hover & selection highlighting)
         map.addLayer({
           id: 'buildings-3d',
           type: 'fill-extrusion',
@@ -2378,7 +2939,26 @@
             ],
             'fill-extrusion-height': ['get', 'height'],
             'fill-extrusion-base': 0,
-            'fill-extrusion-opacity': 0.92,
+            'fill-extrusion-opacity': 0.96,
+            'fill-extrusion-vertical-gradient': true
+          }
+        });
+
+        // Detailed 3D Architectural Model Parts (plinths, window bands, pitched roofs, domes, football turf)
+        map.addSource('buildings-model', {
+          type: 'geojson',
+          data: buildBuildingModelsGeoJSON()
+        });
+
+        map.addLayer({
+          id: 'buildings-model-3d',
+          type: 'fill-extrusion',
+          source: 'buildings-model',
+          paint: {
+            'fill-extrusion-color': ['get', 'color'],
+            'fill-extrusion-base': ['get', 'b'],
+            'fill-extrusion-height': ['get', 'h'],
+            'fill-extrusion-opacity': ['get', 'opacity'],
             'fill-extrusion-vertical-gradient': true
           }
         });
@@ -2418,7 +2998,7 @@
           }
         });
 
-        // Create Map Markers for each of the 24 buildings
+        // Create Map Markers for each of the 26 buildings
         createBuildingMarkers();
 
         // Create overview pin for far zoom
@@ -2488,30 +3068,34 @@
       }
 
       function bindPolygonInteractions() {
-        map.on('mousemove', 'buildings-3d', (e) => {
-          map.getCanvas().style.cursor = 'pointer';
-          if (e.features && e.features.length > 0) {
-            const id = e.features[0].properties.id;
-            if (state.hoveredId !== id) {
-              setHoverBuilding(id);
+        const interactiveLayers = ['buildings-3d', 'buildings-model-3d'];
+
+        interactiveLayers.forEach((layerId) => {
+          map.on('mousemove', layerId, (e) => {
+            map.getCanvas().style.cursor = 'pointer';
+            if (e.features && e.features.length > 0) {
+              const id = e.features[0].properties.id;
+              if (state.hoveredId !== id) {
+                setHoverBuilding(id);
+              }
             }
-          }
-        });
+          });
 
-        map.on('mouseleave', 'buildings-3d', () => {
-          map.getCanvas().style.cursor = '';
-          setHoverBuilding(null);
-        });
+          map.on('mouseleave', layerId, () => {
+            map.getCanvas().style.cursor = '';
+            setHoverBuilding(null);
+          });
 
-        map.on('click', 'buildings-3d', (e) => {
-          if (e.features && e.features.length > 0) {
-            const id = e.features[0].properties.id;
-            selectBuilding(id, true);
-          }
+          map.on('click', layerId, (e) => {
+            if (e.features && e.features.length > 0) {
+              const id = e.features[0].properties.id;
+              selectBuilding(id, true);
+            }
+          });
         });
 
         map.on('click', (e) => {
-          const features = map.queryRenderedFeatures(e.point, { layers: ['buildings-3d'] });
+          const features = map.queryRenderedFeatures(e.point, { layers: interactiveLayers });
           if (!features.length) {
             clearSelection();
           }
@@ -2611,7 +3195,7 @@
 
         state.selectedId = id;
 
-        // Make sure its category and search visibility are enabled if selected from directory/modal
+        // Ensure category and search visibility are enabled when selected from directory/modal
         let filterChanged = false;
         if (!state.activeCategories.has(building.category)) {
           state.activeCategories.add(building.category);
@@ -2671,6 +3255,7 @@
         const catLabel = CATEGORIES[b.category].label;
         const [lng, lat] = b.centroid;
         const thaiCoords = formatThaiCoords(lat, lng);
+        const openHours = b.hours || '08:00 - 16:30 น.';
 
         const html = `
           <div class="popup-header" style="background:${b.color};">
@@ -2689,7 +3274,7 @@
               </div>
               <div class="popup-spec-item">
                 <span>เวลาเปิดบริการ</span>
-                <strong>${b.hours}</strong>
+                <strong>${openHours}</strong>
               </div>
             </div>
             <div class="popup-coords">พิกัด: ${thaiCoords}</div>
@@ -2882,6 +3467,7 @@
             : ['==', ['get', 'id'], -999];
 
           map.setFilter('buildings-3d', filterExpr);
+          map.setFilter('buildings-model-3d', filterExpr);
           map.setFilter('buildings-footprint', filterExpr);
           map.setFilter(
             'buildings-selected-outline',
@@ -2912,8 +3498,54 @@
       }
 
       // =========================================================================
-      // 9. Camera Presets & Map Controls
+      // 9. Satellite / Street Map Toggle & Camera Presets
       // =========================================================================
+      function toggleSatelliteLayer() {
+        state.isSatellite = !state.isSatellite;
+        const targetTiles = state.isSatellite ? TILE_SOURCES.satellite : TILE_SOURCES.osm;
+
+        // Update button UI state & label
+        els.btnToggleSatellite.classList.toggle('active', state.isSatellite);
+        els.btnToggleSatellite.setAttribute('aria-pressed', String(state.isSatellite));
+        els.satelliteIcon.textContent = state.isSatellite ? '🗺️' : '🛰️';
+        els.satelliteLabel.textContent = state.isSatellite ? 'แผนที่ถนน' : 'ภาพดาวเทียม';
+
+        // Switch tile source using MapLibre source cache clear + repaint
+        const osmSource = map.getSource('osm');
+        if (osmSource) {
+          osmSource.tiles = targetTiles;
+          if (map.style && map.style.sourceCaches && map.style.sourceCaches['osm']) {
+            map.style.sourceCaches['osm'].clearTiles();
+          } else if (map.style && map.style.tileManagers && map.style.tileManagers['osm']) {
+            map.style.tileManagers['osm'].clearTiles();
+          } else if (typeof osmSource.setTiles === 'function') {
+            osmSource.setTiles(targetTiles);
+          }
+          map.triggerRepaint();
+        }
+
+        // Tune raster & overlay styles so satellite aerial photography looks crisp
+        if (state.mapLoaded) {
+          map.setPaintProperty('osm', 'raster-saturation', state.isSatellite ? 0.08 : -0.12);
+          map.setPaintProperty('osm', 'raster-contrast', state.isSatellite ? 0.06 : 0.04);
+          map.setPaintProperty('campus-ground', 'fill-opacity', state.isSatellite ? 0.1 : 0.52);
+          map.setPaintProperty('campus-border', 'line-color', state.isSatellite ? '#FBC02D' : '#1a237e');
+          map.setPaintProperty('campus-border', 'line-opacity', state.isSatellite ? 0.92 : 0.65);
+          map.setPaintProperty('campus-roads', 'line-opacity', state.isSatellite ? 0.35 : 0.85);
+          map.setPaintProperty('ramesuan-road-casing', 'line-opacity', state.isSatellite ? 0.45 : 0.85);
+          map.setPaintProperty('ramesuan-road', 'line-opacity', state.isSatellite ? 0.45 : 0.92);
+          map.setPaintProperty('buildings-3d', 'fill-extrusion-opacity', state.isSatellite ? 0.88 : 0.96);
+          map.setPaintProperty('buildings-model-3d', 'fill-extrusion-opacity', state.isSatellite ? 0.88 : 0.96);
+        }
+
+        // Keep OpenStreetMap attribution and display Esri attribution when in satellite view
+        els.mapCredit.innerHTML = state.isSatellite
+          ? '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> &bull; ภาพถ่ายดาวเทียม: Esri World Imagery'
+          : '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> &bull; แผนที่ 3D วิทยาลัยเทคนิคพัทลุง';
+      }
+
+      els.btnToggleSatellite.addEventListener('click', toggleSatelliteLayer);
+
       function flyToCollegeCenter() {
         state.is3D = true;
         els.btnToggle2D3D.textContent = '3D';
@@ -3063,7 +3695,7 @@
 
       function openModal(type, preselectBuildingId = null) {
         if (type === 'directory') {
-          els.modalTitle.textContent = 'สารบบอาคารทั้งหมด (24 แห่ง)';
+          els.modalTitle.textContent = `สารบบอาคารทั้งหมด (${buildings.length} แห่ง)`;
           els.modalBody.innerHTML = `
             <p style="margin-bottom:10px; color:#64748b;">คลิกที่แถวของอาคารเพื่อเลื่อนแผนที่ไปยังตำแหน่งอาคารนั้นทันที</p>
             <table class="directory-table">
@@ -3072,7 +3704,7 @@
                   <th>เลขที่</th>
                   <th>ชื่ออาคาร</th>
                   <th>หมวดหมู่</th>
-                  <th>ความสูง</th>
+                  <th>ความสูง / ชั้น</th>
                 </tr>
               </thead>
               <tbody>
@@ -3095,23 +3727,27 @@
             });
           });
         } else if (type === 'about') {
+          const catSummaryHtml = Object.values(CATEGORIES)
+            .map((cat) => {
+              const items = buildings.filter((b) => b.category === cat.key);
+              const names = items.map((b) => `${b.name}`).join(', ');
+              return `<li><strong>${cat.label} (${items.length} แห่ง):</strong> ${names}</li>`;
+            })
+            .join('');
+
           els.modalTitle.textContent = 'ความน่าสนใจข้อมูลอาคาร วิทยาลัยเทคนิคพัทลุง';
           els.modalBody.innerHTML = `
             <p><strong>วิทยาลัยเทคนิคพัทลุง (วท.พัทลุง)</strong> เป็นสถานศึกษาสังกัดสำนักงานคณะกรรมการการอาชีวศึกษา ตั้งอยู่เลขที่ 248 ถนนราเมศวร์ ตำบลคูหาสวรรค์ อำเภอเมืองพัทลุง จังหวัดพัทลุง 93000</p>
             <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px 14px; margin:12px 0;">
-              <strong>สรุปโครงสร้างอาคารภายในแผนที่ 3 มิติ</strong>
-              <ul style="margin:6px 0 0 18px;">
-                <li><strong>อาคารบริหาร (1 แห่ง):</strong> อาคารอำนวยการ</li>
-                <li><strong>อาคารเรียน (8 แห่ง):</strong> อาคารเรียน 1–4, อาหารและโภชนาการ, แฟชั่นและสิ่งทอ, โลจิสติกส์, การโรงแรม</li>
-                <li><strong>โรงฝึกงาน (7 แห่ง):</strong> ช่างยนต์, ช่างกลโรงงาน, ช่างเชื่อมโลหะ, ไฟฟ้ากำลัง, อิเล็กทรอนิกส์, ก่อสร้าง, เมคคาทรอนิกส์</li>
-                <li><strong>ห้องปฏิบัติการ IT (2 แห่ง):</strong> คอมพิวเตอร์ธุรกิจ และเทคโนโลยีสารสนเทศ</li>
-                <li><strong>สิ่งอำนวยความสะดวก (6 แห่ง):</strong> หอประชุม, โรงอาหาร, สนามกีฬา, ห้องสมุด, ศูนย์วิทยบริการ, ป้อมยาม/ประตูหน้า</li>
+              <strong>สรุปโครงสร้างอาคารและจุดสำคัญภายในแผนที่ 3 มิติ (${buildings.length} แห่ง)</strong>
+              <ul style="margin:6px 0 0 18px; display:flex; flex-direction:column; gap:5px;">
+                ${catSummaryHtml}
               </ul>
             </div>
             <p><strong>ช่องทางติดต่อ:</strong> โทรศัพท์ ${COLLEGE_CONFIG.phone} &bull; เว็บไซต์ <a href="${COLLEGE_CONFIG.website}" target="_blank" rel="noopener">ptl.ac.th</a></p>
           `;
         } else if (type === 'navigate') {
-          const defaultDest = preselectBuildingId || 1;
+          const defaultDest = preselectBuildingId || 1; // Administration Building (#1) default target
           const optionsHtml = buildings
             .map((b) => `<option value="${b.id}">${b.id}. ${b.name}</option>`)
             .join('');
@@ -3149,7 +3785,7 @@
 
           const fromSelect = document.getElementById('routeFromSelect');
           const toSelect = document.getElementById('routeToSelect');
-          fromSelect.value = '21'; // Main Gate default start
+          fromSelect.value = '26'; // Main Gate / Guard Post (#26) default start
           toSelect.value = String(defaultDest);
 
           document.getElementById('btnPlotCampusRoute').addEventListener('click', () => {
@@ -3167,6 +3803,7 @@
               <li><strong>เลื่อนแผนที่:</strong> คลิกซ้ายค้างแล้วลาก หรือใช้นิ้วเลื่อนบนมือถือ</li>
               <li><strong>หมุนและเอียงมุมมอง 3 มิติ:</strong> คลิกขวาค้างแล้วลาก หรือกด <code>Ctrl + ลากเมาส์</code></li>
               <li><strong>ซูมเข้า-ออก:</strong> หมุนลูกกลิ้งเมาส์ หรือกดปุ่ม <code>+</code> / <code>-</code> ด้านขวาล่าง</li>
+              <li><strong>สลับภาพถ่ายดาวเทียม:</strong> กดปุ่ม <code>🛰️ ภาพดาวเทียม</code> ด้านขวาล่างเพื่อเทียบอาคาร 3 มิติบนภาพถ่ายดาวเทียมจริง และกดอีกครั้งเพื่อกลับเป็นแผนที่ถนน</li>
               <li><strong>ดูข้อมูลอาคาร:</strong> คลิกที่ตัวอาคาร 3 มิติ ป้ายชื่อ หรือรายชื่อในแถบด้านซ้าย</li>
               <li><strong>ค้นหาและกรอง:</strong> พิมพ์ชื่ออาคารในช่องค้นหา หรือคลิกแถบหมวดหมู่ด้านล่างเพื่อซ่อน/แสดงเฉพาะกลุ่ม</li>
               <li><strong>ดูตำแหน่งมุมกว้าง:</strong> กดปุ่ม <em>"ที่ตั้งบนแผนที่ไกลๆ"</em> เพื่อดูตำแหน่งวิทยาลัยในอำเภอเมืองพัทลุง และกด <em>"ที่ตั้งวิทยาลัย"</em> เพื่อกลับมาที่อาคาร 3 มิติ</li>
@@ -3177,8 +3814,8 @@
           els.modalBody.innerHTML = `
             <ul style="margin-left:18px; display:flex; flex-direction:column; gap:8px;">
               <li><strong>MapLibre GL JS (v4.7.1):</strong> เอ็นจินเรนเดอร์แผนที่ WebGL แบบ 3 มิติความเร็วสูง พร้อมชั้นข้อมูล <code>fill-extrusion</code></li>
-              <li><strong>OpenStreetMap Raster Tiles:</strong> ข้อมูลแผนที่ถนนและบริบทโดยรอบจากชุมชน OpenStreetMap</li>
-              <li><strong>GeoJSON 3D Vector Model:</strong> ข้อมูลรูปหลายเหลี่ยม (Polygon) และความสูงอาคารทั้ง 24 แห่ง</li>
+              <li><strong>OpenStreetMap &amp; ESRI World Imagery:</strong> ข้อมูลแผนที่ถนน ขอบเขตวิทยาลัย (way 1310655967) ถนนราเมศวร์ (way 959171862) และภาพถ่ายดาวเทียมความละเอียดสูง</li>
+              <li><strong>GeoJSON 3D Vector Model:</strong> ข้อมูลรูปหลายเหลี่ยม (Polygon) และโมเดลอาคาร 3 มิติพร้อมหลังคาและรายละเอียดทั้ง ${buildings.length} แห่งตามภาพถ่ายดาวเทียมจริง</li>
               <li><strong>Single Page Application (HTML5 / CSS3 / JavaScript):</strong> ทำงานบนเบราว์เซอร์โดยไม่ต้องติดตั้งปลั๊กอินเพิ่มเติม รองรับทั้งคอมพิวเตอร์และมือถือ</li>
               <li><strong>Google Fonts (Prompt):</strong> แบบอักษรภาษาไทยที่อ่านง่ายและคมชัด</li>
             </ul>
@@ -3191,14 +3828,15 @@
       function plotInternalRoute(fromB, toB) {
         if (!state.mapLoaded) return;
 
-        // Route via central avenue coordinate so path follows campus corridors nicely
-        const midY = (fromB.centroid[1] + toB.centroid[1]) / 2;
+        // Route via central campus North-South avenue (u = 0.372)
+        const fromV = (fromB.uv[1] + fromB.uv[3]) / 2;
+        const toV = (toB.uv[1] + toB.uv[3]) / 2;
         const routeCoords = fromB.id === toB.id
           ? [fromB.centroid]
           : [
               fromB.centroid,
-              [fromB.centroid[0], midY],
-              [toB.centroid[0], midY],
+              campusPt(0.372, fromV),
+              campusPt(0.372, toV),
               toB.centroid
             ];
 
